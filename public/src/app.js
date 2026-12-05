@@ -1,0 +1,170 @@
+import { APP_VERSION, PROTOCOL_VERSION, TASK_VARIANT, createSessionPlan, validateCompleteSession,
+  appendRows, validateScenario } from "./model.js";
+import { saveSession, loadSessions, downloadSession } from "./storage.js";
+import { element, button, viewport } from "./ui.js";
+import BadePlugin from "./bade-plugin.js";
+import PagePlugin from "./page-plugin.js";
+
+const root = document.getElementById("experiment");
+let stimuli;
+let activeSession = null;
+
+function downloads(session) {
+  const actions = element("div", { class: "actions" });
+  actions.append(button("Скачать JSON", () => downloadSession(session, "json"), true),
+    button("Скачать CSV", () => downloadSession(session, "csv"), true));
+  return actions;
+}
+
+function save(candidate) {
+  saveSession(candidate);
+  activeSession = candidate;
+}
+
+function showHome() {
+  activeSession = null;
+  const page = element("section", { class: "page" });
+  page.append(element("p", { class: "eyebrow" }, "Знакомство с заданием"),
+    element("h1", {}, "Как меняется объяснение истории"),
+    element("p", { class: "prose" }, "Вы прочитаете короткие истории и оцените возможные объяснения происходящего. С каждой новой подсказкой информации станет больше — и вы сможете пересмотреть свои оценки."));
+  const notice = element("div", { class: "notice" });
+  notice.append(element("p", {}, "Вы пройдёте одну тренировочную и 30 основных историй. Эта версия предназначена для пилотной проверки задания."),
+    element("p", {}, "Ответы сохраняются только в этом браузере. В конце их можно скачать. На сервер ответы не отправляются."));
+  const error = element("div", { class: "error", role: "alert" });
+  const start = button("Начать прохождение", async () => {
+    start.disabled = true;
+    try { await startExperiment(); }
+    catch (e) {
+      console.error(e);
+      if (activeSession) showFailure(e);
+      else {
+        error.textContent = "Не удалось начать прохождение. Проверьте, разрешено ли этому сайту локальное сохранение в браузере, и попробуйте ещё раз.";
+        start.disabled = false;
+      }
+    }
+  });
+  page.append(notice, start, error);
+  try {
+    const saved = loadSessions();
+    if (saved.sessions.length) {
+      const history = element("section", { class: "history-list", "aria-label": "Сохранённые прохождения" });
+      history.append(element("h2", {}, "Сохранённые прохождения"));
+      for (let session of saved.sessions) {
+        if (session.status === "in_progress") {
+          session = { ...session, status: "interrupted", interruption_detected_at: new Date().toISOString() };
+          try { saveSession(session); } catch { /* The existing snapshot remains downloadable. */ }
+        }
+        const item = element("div", { class: "history-item" });
+        item.append(element("p", {}, `${new Date(session.started_at).toLocaleString("ru-RU")} · ${session.mode === "prototype" ? "Короткая проверка" : "Полное прохождение"} · ${session.status === "completed" ? "Завершено" : "Прервано"} · ${session.rows.length} оценок`),
+          element("p", { class: "muted" }, `Номер: ${session.session_id}`), downloads(session));
+        history.append(item);
+      }
+      page.append(history);
+    }
+    if (saved.unreadable) page.append(element("p", { class: "error" }, "Некоторые прежние записи не удалось прочитать. Они сохранены в браузере без изменений."));
+  } catch {
+    error.textContent = "Браузер ограничил доступ к локальному хранилищу. Разрешите сохранение данных для этого сайта перед началом.";
+  }
+  root.replaceChildren(page);
+  window.scrollTo(0, 0);
+}
+
+function showFailure(error) {
+  const page = element("section", { class: "page" });
+  page.append(element("h1", {}, "Прохождение остановлено"),
+    element("p", {}, "Возникла ошибка. Скачайте сохранённые ответы перед новым прохождением."));
+  if (activeSession) {
+    activeSession = { ...activeSession, status: "interrupted", error: String(error.message), updated_at: new Date().toISOString() };
+    try { saveSession(activeSession); } catch { /* Export the in-memory copy. */ }
+    page.append(downloads(activeSession));
+  }
+  page.append(button("На начальную страницу", showHome));
+  root.replaceChildren(page);
+}
+
+function finishExperiment() {
+  try { validateCompleteSession(activeSession, stimuli); }
+  catch (error) { showFailure(error); return; }
+  const candidate = { ...activeSession, status: "completed", completed_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(), phase: "finished", local_save_status: "saved" };
+  const page = element("section", { class: "page prose" });
+  try {
+    save(candidate);
+    page.append(element("h1", {}, "Задание завершено"),
+      element("p", {}, "Спасибо! Вы прошли тренировку и все 30 историй."),
+      element("p", {}, "Ответы сохранены в этом браузере: 360 основных оценок и 12 тренировочных. Скачайте ответы, чтобы сохранить отдельную копию."),
+      downloads(activeSession), button("На начальную страницу", showHome));
+  } catch {
+    page.append(element("h1", {}, "Сохраните ответы"),
+      element("p", { class: "error", role: "alert" }, "Истории пройдены, но браузер не смог сохранить отметку о завершении. Скачайте имеющиеся ответы или повторите сохранение."),
+      downloads({ ...candidate, local_save_status: "failed" }), button("Повторить сохранение", finishExperiment));
+  }
+  root.replaceChildren(page);
+  window.scrollTo(0, 0);
+}
+
+async function startExperiment() {
+  const sessionId = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16).padStart(8, "0")).join("");
+  const plan = createSessionPlan(stimuli);
+  const { scenarios, interpretation_orders: orders } = plan;
+  const now = new Date().toISOString();
+  save({ schema_version: "1.1", session_id: sessionId, status: "in_progress", phase: "instructions",
+    task_variant: TASK_VARIANT, expected_main_ratings: 360, expected_practice_ratings: 12,
+    mode: "pilot", research_data: false, started_at: now, updated_at: now,
+    app_version: APP_VERSION, protocol_version: PROTOCOL_VERSION, stimuli_version: stimuli.version,
+    stimuli_source_sha256: stimuli.source_sha256, scenario_order: plan.scenario_order,
+    interpretation_orders: orders, user_agent: navigator.userAgent, language: navigator.language,
+    initial_environment: viewport(), rows: [], events: [] });
+  root.replaceChildren();
+  const jsPsych = globalThis.initJsPsych({ display_element: root, auto_update_progress_bar: false,
+    on_finish: finishExperiment });
+  const scenarioTrial = (scenario, index) => ({
+    type: BadePlugin, scenario, order: orders[scenario.id],
+    context: { session_id: sessionId, app_version: APP_VERSION, protocol_version: PROTOCOL_VERSION,
+      stimuli_version: stimuli.version, scenario_sequence: index + 1, main_sequence: index, main_total: 30 },
+    save_stage: (rows) => save(appendRows(activeSession, rows)),
+    emergency_download: (rows) => downloadSession(appendRows(activeSession, rows), "json"),
+    on_start: () => { activeSession.phase = scenario.id; },
+  });
+  await jsPsych.run([
+    { type: PagePlugin, title: "Оцените каждое объяснение", button_label: "Перейти к тренировке", text: [
+      "Каждая история состоит из трёх подсказок. Сначала вы увидите одну, затем к ней добавится вторая и после неё — третья. Предыдущие подсказки останутся на экране.",
+      "Под историей будут четыре возможных объяснения. Оцените каждое по шкале от 0 — «неправдоподобно» до 10 — «очень правдоподобно». Выбирайте оценку ползунком; число рядом показывает её значение.",
+      "Оценивайте объяснения независимо друг от друга. Правдоподобными могут оказаться несколько сразу или ни одного. Оценки могут совпадать, а их сумма может быть любой.",
+      "После каждой новой подсказки снова оцените все четыре объяснения. Вы можете изменить оценки или оставить их прежними. Когда закончите, нажмите кнопку под шкалами.",
+      "Сначала попробуйте это на тренировочной истории.",
+    ] },
+    scenarioTrial(scenarios[0], 0),
+    { type: PagePlugin, title: "Тренировка завершена", button_label: "Начать основную часть",
+      on_start: () => { activeSession.phase = "practice_finished"; }, text: [
+        "Далее будут 30 основных историй. Оценивайте каждое объяснение после каждой подсказки так же, как в тренировке.",
+        "Начальные оценки новой истории снова будут равны 5. Вы можете пользоваться всей шкалой от 0 до 10.",
+      ] },
+    ...scenarios.slice(1).map((scenario, index) => scenarioTrial(scenario, index + 1)),
+  ]);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (activeSession?.status !== "in_progress") return;
+  activeSession.events.push({ type: "visibility", value: document.visibilityState, at: new Date().toISOString(), phase: activeSession.phase });
+  try { saveSession(activeSession); } catch { /* Stage submission still requires a successful save. */ }
+});
+window.addEventListener("pagehide", () => {
+  if (activeSession?.status !== "in_progress") return;
+  activeSession = { ...activeSession, status: "interrupted", interrupted_at: new Date().toISOString() };
+  try { saveSession(activeSession); } catch { /* Previously committed stages remain stored. */ }
+});
+window.addEventListener("pageshow", (event) => { if (event.persisted) window.location.reload(); });
+
+try {
+  const response = await fetch(new URL("../stimuli/ru.json", import.meta.url));
+  if (!response.ok) throw new Error("Не удалось загрузить стимулы.");
+  stimuli = await response.json();
+  [stimuli.practice, ...stimuli.scenarios].forEach(validateScenario);
+  if (stimuli.scenarios.length !== 30) throw new Error("Неполный набор стимулов.");
+  showHome();
+} catch (error) {
+  root.replaceChildren(element("section", { class: "page error", role: "alert" },
+    "Не удалось загрузить задание. Откройте его через локальный HTTP-сервер и обновите страницу."));
+  console.error(error);
+}

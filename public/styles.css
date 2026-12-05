@@ -1,0 +1,67 @@
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #192b3a;
+  background: #f3f5f7;
+  line-height: 1.55;
+  font-synthesis: none;
+  --accent: #205a79;
+  --border: #cbd4db;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.site-header { max-width: 880px; margin: auto; padding: 1.25rem 1.5rem; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.brand { font-weight: 750; letter-spacing: .12em; font-size: 1.1rem; }
+.version-label, .eyebrow, .muted { color: #526371; font-size: .9rem; }
+#experiment { max-width: 880px; margin: 0 auto 2rem; padding: 0 1.5rem; }
+.jspsych-content { width: 100%; }
+.jspsych-display-element:focus { outline: none; }
+h1 { font-size: clamp(1.45rem, 3.5vw, 1.9rem); line-height: 1.25; margin: .4rem 0 1.25rem; font-weight: 650; }
+h2 { font-size: 1.1rem; line-height: 1.4; margin: 0 0 .75rem; }
+p { margin: 0 0 1rem; }
+.page { background: white; border: 1px solid var(--border); border-radius: .6rem; padding: 1.75rem; }
+.prose { max-width: 65ch; }
+.eyebrow { margin-bottom: .35rem; }
+.notice { border-left: 3px solid #7696aa; padding: .8rem 1rem; background: #edf3f7; margin: 1.25rem 0; }
+.notice p:last-child { margin-bottom: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; }
+button { font: inherit; font-weight: 550; min-height: 2.8rem; padding: .65rem 1.1rem; border: 1px solid var(--accent); background: var(--accent); color: white; border-radius: .35rem; cursor: pointer; }
+button.secondary { background: white; color: var(--accent); }
+button:hover { filter: brightness(.94); }
+button:disabled { opacity: .6; cursor: wait; }
+button:focus-visible, input:focus-visible { outline: 3px solid #c47425; outline-offset: 3px; }
+.history-list { margin-top: 1.5rem; }
+.history-item { padding: 1rem 0; border-top: 1px solid var(--border); }
+.history-item p { margin-bottom: .4rem; overflow-wrap: anywhere; }
+.story { background: white; border: 1px solid var(--border); border-radius: .45rem; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+.story p { margin: 0; }
+.story p + p { margin-top: .75rem; }
+.interpretations { border-top: 1px solid var(--border); }
+.rating-row { padding: 1rem 0 .85rem; border-bottom: 1px solid var(--border); }
+.rating-label { display: block; font-size: 1rem; font-weight: 550; margin-bottom: .4rem; }
+.rating-control { display: grid; grid-template-columns: minmax(0, 1fr) 3.4rem; column-gap: .9rem; align-items: center; }
+.rating-slider { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.rating-value { font-variant-numeric: tabular-nums; background: white; border: 1px solid var(--border); border-radius: .25rem; padding: .15rem .3rem; text-align: center; font-size: 1.1rem; }
+.scale-labels { grid-column: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .3rem; font-size: .875rem; line-height: 1.25; color: #435564; }
+.scale-labels > span:nth-child(2) { text-align: center; }
+.scale-labels > span:last-child { text-align: right; }
+.scale-number { display: block; font-variant-numeric: tabular-nums; margin-bottom: .15rem; }
+.mobile-legend { display: none; }
+.trial-footer { display: flex; justify-content: flex-end; margin-top: 1.25rem; }
+.error { border-left: 3px solid #ad3232; background: #fff0ef; padding: 1rem; margin-top: 1rem; }
+.error:empty { display: none; }
+.error p:last-child { margin-bottom: 0; }
+.prototype-note { margin-top: 1.25rem; font-size: .9rem; color: #526371; }
+@media (max-width: 540px) {
+  .site-header { padding: .9rem 1rem; }
+  #experiment { padding: 0 1rem; }
+  .page { padding: 1.1rem; }
+  .story { padding: .85rem; }
+  .rating-row { padding: .85rem 0; }
+  .rating-control { column-gap: .6rem; grid-template-columns: minmax(0, 1fr) 3rem; }
+  .scale-labels { font-size: .875rem; }
+  .scale-word { display: none; }
+  .mobile-legend { display: block; font-size: .9rem; line-height: 1.5; margin-bottom: 1rem; color: #435564; }
+  .mobile-legend p { margin: 0; }
+  .trial-footer button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

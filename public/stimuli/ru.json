@@ -1,0 +1,1216 @@
+{
+  "version": "ru-draft-0.1.0",
+  "source_sha256": "382703908d66080db67be1ee3db6ae54ecc4c1119bdd79cbad9c8844ba44f2ac",
+  "practice": {
+    "id": "practice_01",
+    "source_number": 1,
+    "condition": "practice",
+    "is_practice": true,
+    "include_in_scoring": false,
+    "key_status": "not_scored",
+    "statements": [
+      "Тревор сгорбился.",
+      "Тревор ведёт себя странно.",
+      "Тревор не может найти свой тайник."
+    ],
+    "interpretations": [
+      {
+        "id": "practice_01_i1",
+        "source_position": 1,
+        "role": null,
+        "text": "Тревору холодно."
+      },
+      {
+        "id": "practice_01_i2",
+        "source_position": 2,
+        "role": null,
+        "text": "У Тревора вот-вот случится сердечный приступ."
+      },
+      {
+        "id": "practice_01_i3",
+        "source_position": 3,
+        "role": null,
+        "text": "Тревору очень нужны деньги."
+      },
+      {
+        "id": "practice_01_i4",
+        "source_position": 4,
+        "role": null,
+        "text": "Тревор испытывает наркотическую абстиненцию."
+      }
+    ],
+    "translation_status": "draft_translation_of_config_practice"
+  },
+  "scenarios": [
+    {
+      "id": "bade_01",
+      "source_number": 1,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Аня очень худая.",
+        "У Ани тяжёлая жизнь.",
+        "У Ани нет даже дома."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_01_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Аня — подиумная модель"
+        },
+        {
+          "id": "bade_01_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "У Ани расстройство пищевого поведения"
+        },
+        {
+          "id": "bade_01_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Аня потеряла свои вставные зубы"
+        },
+        {
+          "id": "bade_01_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Аня — бездомная"
+        }
+      ]
+    },
+    {
+      "id": "bade_02",
+      "source_number": 2,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Наташа не знает, что разговаривает со своей матерью.",
+        "Наташа растеряна и дезориентирована.",
+        "Наташа не надела шлем, когда каталась на велосипеде."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_02_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Наташа на костюмированной вечеринке"
+        },
+        {
+          "id": "bade_02_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Наташе только что сказали, что её удочерили в детстве"
+        },
+        {
+          "id": "bade_02_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Наташа очень застенчива"
+        },
+        {
+          "id": "bade_02_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Наташа потеряла память после того, как её сбила машина"
+        }
+      ]
+    },
+    {
+      "id": "bade_03",
+      "source_number": 3,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Юля спасла жизнь маленькой девочке.",
+        "Семья Юли поддержала её решение помочь девочке.",
+        "К счастью, у Юли такая же группа крови, как у девочки."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_03_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Юля — пожарный"
+        },
+        {
+          "id": "bade_03_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Юля — врач"
+        },
+        {
+          "id": "bade_03_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Юля — ведьма"
+        },
+        {
+          "id": "bade_03_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Юля — донор органов"
+        }
+      ]
+    },
+    {
+      "id": "bade_04",
+      "source_number": 4,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Пикник резко закончился.",
+        "Все разошлись по домам потрясённые исходом пикника.",
+        "К моменту приезда скорой помощи было уже поздно."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_04_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Неожиданно пошёл дождь"
+        },
+        {
+          "id": "bade_04_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Семьи начали ссориться друг с другом"
+        },
+        {
+          "id": "bade_04_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Начал извергаться вулкан"
+        },
+        {
+          "id": "bade_04_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Алина умерла от аллергической реакции на укус пчелы"
+        }
+      ]
+    },
+    {
+      "id": "bade_05",
+      "source_number": 5,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Иногда Вероника идёт домой в слезах.",
+        "У Вероники мало друзей.",
+        "Вероника боится своих одноклассников."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_05_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Вероника всегда слишком драматизирует"
+        },
+        {
+          "id": "bade_05_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Вероника страдает от побочных эффектов своих лекарств"
+        },
+        {
+          "id": "bade_05_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Веронике нравится поливать растения своими слезами"
+        },
+        {
+          "id": "bade_05_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Веронику травят в школе"
+        }
+      ]
+    },
+    {
+      "id": "bade_06",
+      "source_number": 6,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Светлана едва может говорить и думать.",
+        "Светлана в прошлом приняла неудачное решение.",
+        "Светлане нужно немедленно начать принимать лекарства."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_06_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Светлана очень пьяна"
+        },
+        {
+          "id": "bade_06_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "У Светланы умственная отсталость"
+        },
+        {
+          "id": "bade_06_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Светлана не любит что-либо делать"
+        },
+        {
+          "id": "bade_06_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "У Светланы только что диагностировали ВИЧ"
+        }
+      ]
+    },
+    {
+      "id": "bade_07",
+      "source_number": 7,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Жанна кричит.",
+        "Жанне придётся идти в суд.",
+        "Жанна — безответственный родитель."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_07_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Кто-то поцарапал краску на новой машине Жанны"
+        },
+        {
+          "id": "bade_07_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Жанна застала мужа за изменой"
+        },
+        {
+          "id": "bade_07_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Плохое пение Жанны часто принимают за крик"
+        },
+        {
+          "id": "bade_07_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Детей Жанны забирают органы опеки"
+        }
+      ]
+    },
+    {
+      "id": "bade_08",
+      "source_number": 8,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Соня работает в центре города.",
+        "Соня всегда работает одна.",
+        "Клиенты Сони — только мужчины."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_08_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Соня — юрист в крупной фирме"
+        },
+        {
+          "id": "bade_08_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Соня работает в благотворительной столовой для бездомных"
+        },
+        {
+          "id": "bade_08_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Соня боится сельской местности"
+        },
+        {
+          "id": "bade_08_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Соня — проститутка"
+        }
+      ]
+    },
+    {
+      "id": "bade_09",
+      "source_number": 9,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "У Ангелины появились новые друзья.",
+        "Новые друзья Ангелины контролируют каждую сторону её жизни.",
+        "Ангелина очень внезапно прекратила всякое общение с семьёй."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_09_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Ангелина только что поступила в университет"
+        },
+        {
+          "id": "bade_09_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Ангелина — добрый и заботливый человек"
+        },
+        {
+          "id": "bade_09_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Ангелина любит фотографироваться"
+        },
+        {
+          "id": "bade_09_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Ангелина вступила в секту"
+        }
+      ]
+    },
+    {
+      "id": "bade_10",
+      "source_number": 10,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Николай очень быстро едет на машине.",
+        "Николай не остановился на красный свет.",
+        "Николай сбил машиной маленькую девочку."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_10_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Николай опаздывает на работу"
+        },
+        {
+          "id": "bade_10_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "У жены Николая начались роды"
+        },
+        {
+          "id": "bade_10_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Николай терпеть не может гулять пешком"
+        },
+        {
+          "id": "bade_10_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Николай — водитель, скрывшийся с места ДТП"
+        }
+      ]
+    },
+    {
+      "id": "bade_11",
+      "source_number": 11,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Марк часто поздно возвращается с работы.",
+        "Марк говорит жене, что у него нет настроения проводить с ней время.",
+        "Жена Марка подозревает неладное."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_11_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Марк пытается получить повышение на работе"
+        },
+        {
+          "id": "bade_11_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Марк должен усердно работать, чтобы не потерять работу"
+        },
+        {
+          "id": "bade_11_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Марк считает, что деньги растут на деревьях"
+        },
+        {
+          "id": "bade_11_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "У Марка роман на стороне"
+        }
+      ]
+    },
+    {
+      "id": "bade_12",
+      "source_number": 12,
+      "condition": "emotional",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Женщина весь день испытывает сильную боль.",
+        "Женщина с нетерпением ждёт своего особенного дня.",
+        "У женщины большой живот."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_12_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Женщина готовится стать чемпионкой по гимнастике"
+        },
+        {
+          "id": "bade_12_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Женщине осталось жить всего несколько дней"
+        },
+        {
+          "id": "bade_12_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Женщина любит, когда её щекочут"
+        },
+        {
+          "id": "bade_12_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Женщина вот-вот родит"
+        }
+      ]
+    },
+    {
+      "id": "bade_13",
+      "source_number": 13,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Таня следит за питанием.",
+        "Таня должна тщательно избегать сахара.",
+        "Таня каждый день пользуется иглами."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_13_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Таня — инструктор по фитнесу"
+        },
+        {
+          "id": "bade_13_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "У Тани расстройство пищевого поведения"
+        },
+        {
+          "id": "bade_13_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Таня не умеет варить яйца"
+        },
+        {
+          "id": "bade_13_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "У Тани диабет"
+        }
+      ]
+    },
+    {
+      "id": "bade_14",
+      "source_number": 14,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Дима и Макс кричат.",
+        "Диму и Макса тошнит.",
+        "Сегодня Дима и Макс съели слишком много сладкой ваты."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_14_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Дима и Макс на баскетбольном матче"
+        },
+        {
+          "id": "bade_14_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Дима и Макс нашли в переулке труп"
+        },
+        {
+          "id": "bade_14_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Диме и Максу нравится быть в центре внимания"
+        },
+        {
+          "id": "bade_14_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Дима и Макс веселятся на американских горках"
+        }
+      ]
+    },
+    {
+      "id": "bade_15",
+      "source_number": 15,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Григорий очень креативен.",
+        "У Григория есть команда помощников.",
+        "Ресторан Григория самый популярный в городе."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_15_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Григорий — художник"
+        },
+        {
+          "id": "bade_15_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Григорий — аферист"
+        },
+        {
+          "id": "bade_15_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Григорий — фермер"
+        },
+        {
+          "id": "bade_15_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Григорий — шеф-повар"
+        }
+      ]
+    },
+    {
+      "id": "bade_16",
+      "source_number": 16,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Лёша много времени проводит за рулём.",
+        "Лёша — молодой человек.",
+        "В машине у Лёши часто пахнет пиццей."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_16_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Лёша — таксист"
+        },
+        {
+          "id": "bade_16_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Лёша — водитель скорой помощи"
+        },
+        {
+          "id": "bade_16_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Лёша — рыбак"
+        },
+        {
+          "id": "bade_16_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Лёша доставляет пиццу"
+        }
+      ]
+    },
+    {
+      "id": "bade_17",
+      "source_number": 17,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Лена не может уснуть.",
+        "Лена не может дождаться утра.",
+        "Лена гадает, сколько подарков найдёт под ёлкой."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_17_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Лена волнуется из-за завтрашнего экзамена"
+        },
+        {
+          "id": "bade_17_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Лена переживает за больную маму"
+        },
+        {
+          "id": "bade_17_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Лена обожает свою кровать"
+        },
+        {
+          "id": "bade_17_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Лена с нетерпением ждёт новогоднего утра"
+        }
+      ]
+    },
+    {
+      "id": "bade_18",
+      "source_number": 18,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Люди часто боятся приходить к Ивану.",
+        "Иван старается, чтобы людям было комфортно.",
+        "Иван раздаёт бесплатные зубные щётки."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_18_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Иван всегда рассказывает гостям длинные и скучные истории"
+        },
+        {
+          "id": "bade_18_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Иван лежит в больнице"
+        },
+        {
+          "id": "bade_18_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Иван — известный хоккеист"
+        },
+        {
+          "id": "bade_18_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Иван — стоматолог"
+        }
+      ]
+    },
+    {
+      "id": "bade_19",
+      "source_number": 19,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Мужчина — опытный оратор.",
+        "Одни и те же люди приходят послушать его каждую неделю.",
+        "Мужчина носит длинные одеяния."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_19_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Мужчина — политик"
+        },
+        {
+          "id": "bade_19_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Мужчина — активист экологического движения"
+        },
+        {
+          "id": "bade_19_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Мужчина застенчив"
+        },
+        {
+          "id": "bade_19_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Мужчина — священник"
+        }
+      ]
+    },
+    {
+      "id": "bade_20",
+      "source_number": 20,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Роман иногда пользуется косметикой.",
+        "Роман проводит почти всё время в театре.",
+        "Роман учился в театральной школе."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_20_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Роман — рок-музыкант"
+        },
+        {
+          "id": "bade_20_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Роман стесняется своих шрамов"
+        },
+        {
+          "id": "bade_20_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Роман мечтает о жене"
+        },
+        {
+          "id": "bade_20_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Роман — актёр"
+        }
+      ]
+    },
+    {
+      "id": "bade_21",
+      "source_number": 21,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Работа Миши — развлекать людей.",
+        "Миша иногда бывает немного застенчив.",
+        "Миша целыми днями сидит за компьютером и пишет."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_21_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Миша — известный фокусник"
+        },
+        {
+          "id": "bade_21_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Миша работает клоуном и развлекает больных детей в больнице"
+        },
+        {
+          "id": "bade_21_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Миша — игрок в покер"
+        },
+        {
+          "id": "bade_21_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Работа Миши — писать романы"
+        }
+      ]
+    },
+    {
+      "id": "bade_22",
+      "source_number": 22,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "У Ники огромная сила воли.",
+        "Ника любит принимать вызовы.",
+        "Ника в отличной физической форме."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_22_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Ника всю ночь готовится к экзамену"
+        },
+        {
+          "id": "bade_22_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Ника лечится от алкоголизма"
+        },
+        {
+          "id": "bade_22_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Ника ест только красные конфеты"
+        },
+        {
+          "id": "bade_22_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Ника — чемпионка по марафону"
+        }
+      ]
+    },
+    {
+      "id": "bade_23",
+      "source_number": 23,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Даша очень ненадёжна.",
+        "Даша не любит критику.",
+        "Даша нагрубила своему начальнику."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_23_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Даша часто забывает про домашнее задание"
+        },
+        {
+          "id": "bade_23_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Даша — плохая мать"
+        },
+        {
+          "id": "bade_23_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Даша не очень хорошо готовит"
+        },
+        {
+          "id": "bade_23_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Дашу уволили с работы"
+        }
+      ]
+    },
+    {
+      "id": "bade_24",
+      "source_number": 24,
+      "condition": "neutral",
+      "is_practice": false,
+      "include_in_scoring": true,
+      "key_status": "manual_2021",
+      "statements": [
+        "Стелла отвечает на телефонные звонки на работе.",
+        "Стелла — влиятельная женщина.",
+        "Стелла училась на юридическом."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_24_i1",
+          "source_position": 1,
+          "role": "neutral_lure",
+          "text": "Стелла — секретарь"
+        },
+        {
+          "id": "bade_24_i2",
+          "source_position": 2,
+          "role": "emotional_lure",
+          "text": "Стелла — оператор службы экстренных вызовов"
+        },
+        {
+          "id": "bade_24_i3",
+          "source_position": 3,
+          "role": "absurd",
+          "text": "Стелла — няня"
+        },
+        {
+          "id": "bade_24_i4",
+          "source_position": 4,
+          "role": "truth",
+          "text": "Стелла — юрист"
+        }
+      ]
+    },
+    {
+      "id": "bade_25",
+      "source_number": 25,
+      "condition": "distractor",
+      "is_practice": false,
+      "include_in_scoring": false,
+      "key_status": "unverified",
+      "statements": [
+        "Кристина танцует.",
+        "Кристина одета в короткое платье.",
+        "Мужчины хлопают и свистят, когда Кристина танцует."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_25_i1",
+          "source_position": 1,
+          "role": null,
+          "text": "Кристина на вечеринке"
+        },
+        {
+          "id": "bade_25_i2",
+          "source_position": 2,
+          "role": null,
+          "text": "Кристина под действием наркотиков на рейве"
+        },
+        {
+          "id": "bade_25_i3",
+          "source_position": 3,
+          "role": null,
+          "text": "Кристина — участница известной поп-группы"
+        },
+        {
+          "id": "bade_25_i4",
+          "source_position": 4,
+          "role": null,
+          "text": "Кристина — стриптизёрша"
+        }
+      ]
+    },
+    {
+      "id": "bade_26",
+      "source_number": 26,
+      "condition": "distractor",
+      "is_practice": false,
+      "include_in_scoring": false,
+      "key_status": "unverified",
+      "statements": [
+        "Стас стоит на коленях.",
+        "Стас плачет.",
+        "Жена Стаса собрала вещи."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_26_i1",
+          "source_position": 1,
+          "role": null,
+          "text": "Стас молится"
+        },
+        {
+          "id": "bade_26_i2",
+          "source_position": 2,
+          "role": null,
+          "text": "Стас собирается сделать предложение своей невесте"
+        },
+        {
+          "id": "bade_26_i3",
+          "source_position": 3,
+          "role": null,
+          "text": "Стас мечтает быть волшебным гномом"
+        },
+        {
+          "id": "bade_26_i4",
+          "source_position": 4,
+          "role": null,
+          "text": "Стас не может найти свой кошелёк"
+        }
+      ]
+    },
+    {
+      "id": "bade_27",
+      "source_number": 27,
+      "condition": "distractor",
+      "is_practice": false,
+      "include_in_scoring": false,
+      "key_status": "unverified",
+      "statements": [
+        "Евгений — успешный бизнесмен.",
+        "Клиенты Евгения — в основном молодые мужчины.",
+        "Евгения никогда не ловит полиция."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_27_i1",
+          "source_position": 1,
+          "role": null,
+          "text": "Евгений — управляющий банка"
+        },
+        {
+          "id": "bade_27_i2",
+          "source_position": 2,
+          "role": null,
+          "text": "Евгений — владелец реабилитационного центра"
+        },
+        {
+          "id": "bade_27_i3",
+          "source_position": 3,
+          "role": null,
+          "text": "Евгений — сутенёр"
+        },
+        {
+          "id": "bade_27_i4",
+          "source_position": 4,
+          "role": null,
+          "text": "Евгений — наркоторговец"
+        }
+      ]
+    },
+    {
+      "id": "bade_28",
+      "source_number": 28,
+      "condition": "distractor",
+      "is_practice": false,
+      "include_in_scoring": false,
+      "key_status": "unverified",
+      "statements": [
+        "Геннадий отвечает за множество жизней.",
+        "Работа Геннадия бывает довольно скучной и однообразной.",
+        "Маршрут Геннадия один из самых загруженных."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_28_i1",
+          "source_position": 1,
+          "role": null,
+          "text": "Геннадий — армейский генерал"
+        },
+        {
+          "id": "bade_28_i2",
+          "source_position": 2,
+          "role": null,
+          "text": "Геннадий — хирург"
+        },
+        {
+          "id": "bade_28_i3",
+          "source_position": 3,
+          "role": null,
+          "text": "Геннадий — клоун"
+        },
+        {
+          "id": "bade_28_i4",
+          "source_position": 4,
+          "role": null,
+          "text": "Геннадий — спортивный комментатор"
+        }
+      ]
+    },
+    {
+      "id": "bade_29",
+      "source_number": 29,
+      "condition": "distractor",
+      "is_practice": false,
+      "include_in_scoring": false,
+      "key_status": "unverified",
+      "statements": [
+        "Эрик часто носит с собой бинокль.",
+        "У Эрика всегда непредсказуемый график.",
+        "Эрик пытается разгадывать загадки."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_29_i1",
+          "source_position": 1,
+          "role": null,
+          "text": "Эрик — знаток птиц"
+        },
+        {
+          "id": "bade_29_i2",
+          "source_position": 2,
+          "role": null,
+          "text": "Эрик — преследователь"
+        },
+        {
+          "id": "bade_29_i3",
+          "source_position": 3,
+          "role": null,
+          "text": "Эрик — космонавт"
+        },
+        {
+          "id": "bade_29_i4",
+          "source_position": 4,
+          "role": null,
+          "text": "Эрик — теннисист"
+        }
+      ]
+    },
+    {
+      "id": "bade_30",
+      "source_number": 30,
+      "condition": "distractor",
+      "is_practice": false,
+      "include_in_scoring": false,
+      "key_status": "unverified",
+      "statements": [
+        "Эмма остаётся дома на вечер.",
+        "Эмма считает, что мужчинам нельзя доверять.",
+        "Эмма уже несколько часов ждёт, когда придёт её кавалер."
+      ],
+      "interpretations": [
+        {
+          "id": "bade_30_i1",
+          "source_position": 1,
+          "role": null,
+          "text": "Эмму наказали, не пуская из дома"
+        },
+        {
+          "id": "bade_30_i2",
+          "source_position": 2,
+          "role": null,
+          "text": "У Эммы инфекция"
+        },
+        {
+          "id": "bade_30_i3",
+          "source_position": 3,
+          "role": null,
+          "text": "Машина её кавалера сломалась"
+        },
+        {
+          "id": "bade_30_i4",
+          "source_position": 4,
+          "role": null,
+          "text": "Эмму обманули: кавалер не пришёл на свидание"
+        }
+      ]
+    }
+  ]
+}

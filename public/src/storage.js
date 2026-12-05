@@ -1,0 +1,60 @@
+export const STORAGE_PREFIX = "bade.session.v1.";
+export const LEGACY_STORAGE_PREFIX = "bade.prototype.v1.session.";
+
+export function saveSession(session, storage = localStorage) {
+  const key = STORAGE_PREFIX + session.session_id;
+  const json = JSON.stringify(session);
+  storage.setItem(key, json);
+  if (storage.getItem(key) !== json) throw new Error("Не удалось проверить локальное сохранение.");
+}
+
+export function loadSessions(storage = localStorage) {
+  const found = new Map();
+  let unreadable = 0;
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (!key || ![STORAGE_PREFIX, LEGACY_STORAGE_PREFIX].some((prefix) => key.startsWith(prefix))) continue;
+    try {
+      const session = JSON.parse(storage.getItem(key));
+      if (!session?.session_id || typeof session.started_at !== "string" || !Array.isArray(session.rows)) throw new Error("Invalid saved session");
+      if (!found.has(session.session_id) || key.startsWith(STORAGE_PREFIX)) found.set(session.session_id, session);
+    } catch { unreadable++; }
+  }
+  return { sessions: [...found.values()].sort((a, b) => b.started_at.localeCompare(a.started_at)), unreadable };
+}
+
+export function csvCell(value) {
+  if (value === null || value === undefined) return "";
+  const text = String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+export function toCSV(session) {
+  const metadata = { session_id: session.session_id, session_status: session.status,
+    mode: session.mode, research_data: session.research_data, schema_version: session.schema_version,
+    task_variant: session.task_variant, stimuli_source_sha256: session.stimuli_source_sha256,
+    local_save_status: session.local_save_status };
+  const columns = [...new Set([...Object.keys(metadata),
+    ...session.rows.flatMap((row) => Object.keys(row))])];
+  const lines = [columns.map(csvCell).join(",")];
+  for (const row of session.rows) {
+    const exported = { ...row, ...metadata };
+    lines.push(columns.map((key) => csvCell(exported[key])).join(","));
+  }
+  return lines.join("\r\n") + "\r\n";
+}
+
+export function downloadSession(session, format) {
+  const csv = format === "csv";
+  const content = csv ? "\uFEFF" + toCSV(session) : JSON.stringify(session, null, 2);
+  const url = URL.createObjectURL(new Blob([content], { type: csv ? "text/csv;charset=utf-8" : "application/json;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  const mode = session.mode === "prototype" ? "prototype" : "pilot";
+  const suffix = session.local_save_status === "failed" ? "-recovered" : "";
+  link.download = `bade-${mode}-${session.session_id}${suffix}.${csv ? "csv" : "json"}`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
