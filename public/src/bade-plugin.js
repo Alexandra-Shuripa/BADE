@@ -60,7 +60,13 @@ export default class BadePlugin {
         output.textContent = Number(input.value).toFixed(1).replace(".", ",");
         input.setAttribute("aria-valuetext", `${output.textContent} из 10`);
       });
-      control.append(input, output, labels);
+      const scale = element("div", { class: "rating-scale" });
+      const ticks = element("div", { class: "scale-ticks", "aria-hidden": "true" });
+      for (let value = SCALE.min; value <= SCALE.max; value += SCALE.step) {
+        ticks.append(element("span", { class: Number.isInteger(value) ? "major" : "minor" }));
+      }
+      scale.append(input, ticks);
+      control.append(scale, output, labels);
       row.append(label, control);
       explanations.append(row);
     }
