@@ -1,5 +1,5 @@
-export const APP_VERSION = "0.3.0";
-export const PROTOCOL_VERSION = "java-2021-pilot-0.3";
+export const APP_VERSION = "0.4.0";
+export const PROTOCOL_VERSION = "java-2021-pilot-0.4";
 export const TASK_VARIANT = "bade-30";
 export const SCALE = Object.freeze({ min: 0, max: 10, step: 0.5, initial: 5 });
 

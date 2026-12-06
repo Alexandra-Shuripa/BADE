@@ -33,7 +33,8 @@ export function toCSV(session) {
   const metadata = { session_id: session.session_id, session_status: session.status,
     mode: session.mode, research_data: session.research_data, schema_version: session.schema_version,
     task_variant: session.task_variant, stimuli_source_sha256: session.stimuli_source_sha256,
-    local_save_status: session.local_save_status };
+    local_save_status: session.local_save_status, feedback_text: session.feedback_text,
+    feedback_status: session.feedback_status, feedback_recorded_at: session.feedback_recorded_at };
   const columns = [...new Set([...Object.keys(metadata),
     ...session.rows.flatMap((row) => Object.keys(row))])];
   const lines = [columns.map(csvCell).join(",")];

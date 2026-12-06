@@ -90,15 +90,57 @@ function finishExperiment() {
   const page = element("section", { class: "page prose" });
   try {
     save(candidate);
-    page.append(element("h1", {}, "Задание завершено"),
-      element("p", {}, "Спасибо! Вы прошли тренировку и все 30 историй."),
-      element("p", {}, "Ответы сохранены в этом браузере: 360 основных оценок и 12 тренировочных. Скачайте ответы, чтобы сохранить отдельную копию."),
-      downloads(activeSession), button("На начальную страницу", showHome));
+    showFeedback();
+    return;
   } catch {
     page.append(element("h1", {}, "Сохраните ответы"),
       element("p", { class: "error", role: "alert" }, "Истории пройдены, но браузер не смог сохранить отметку о завершении. Скачайте имеющиеся ответы или повторите сохранение."),
       downloads({ ...candidate, local_save_status: "failed" }), button("Повторить сохранение", finishExperiment));
   }
+  root.replaceChildren(page);
+  window.scrollTo(0, 0);
+}
+
+function showFeedback() {
+  const page = element("section", { class: "page prose" });
+  const input = element("textarea", { id: "feedback-text", rows: "6", "aria-describedby": "feedback-help" });
+  input.value = activeSession.feedback_text ?? "";
+  const error = element("div", { class: "error", role: "alert" });
+  input.addEventListener("input", () => {
+    const candidate = { ...activeSession, feedback_text: input.value, feedback_status: "draft",
+      updated_at: new Date().toISOString() };
+    // Keep an in-memory copy too, so the final retry/export includes this draft.
+    activeSession = candidate;
+    try { save(candidate); error.replaceChildren(); }
+    catch { error.textContent = "Пока не удалось сохранить замечания. Не закрывайте страницу и попробуйте продолжить ещё раз."; }
+  });
+  const next = button("Перейти к скачиванию ответов", () => {
+    const candidate = { ...activeSession, feedback_text: input.value,
+      feedback_status: input.value.trim() ? "submitted" : "skipped",
+      feedback_recorded_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    try { save(candidate); }
+    catch {
+      error.replaceChildren(element("p", {}, "Не удалось сохранить замечания в браузере. Попробуйте ещё раз или скачайте ответы вместе с замечаниями."),
+        downloads({ ...candidate, local_save_status: "failed" }));
+      return;
+    }
+    showCompletion();
+  });
+  page.append(element("h1", {}, "Ваши замечания"),
+    element("p", {}, "Спасибо! Все истории пройдены, ваши оценки сохранены."),
+    element("label", { for: "feedback-text", class: "feedback-label" }, "Что вас смутило или было непонятно во время задания?"),
+    element("p", { id: "feedback-help", class: "muted" }, "Можно написать о формулировках, инструкциях или работе шкал. Это необязательно — поле можно оставить пустым."),
+    input, next, error);
+  root.replaceChildren(page);
+  window.scrollTo(0, 0);
+}
+
+function showCompletion() {
+  const page = element("section", { class: "page prose" });
+  page.append(element("h1", {}, "Задание завершено"),
+    element("p", {}, "Спасибо! Вы прошли тренировку и все 30 историй."),
+    element("p", {}, "Ответы и замечания сохранены в этом браузере. Скачайте JSON и CSV, чтобы сохранить отдельную копию."),
+    downloads(activeSession), button("На начальную страницу", showHome));
   root.replaceChildren(page);
   window.scrollTo(0, 0);
 }
