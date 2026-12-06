@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "files": [
+    {
+      "file": "datapipe-client.browser.global.js",
+      "url": "https://unpkg.com/datapipe-client@0.2.0/dist/datapipe-client.browser.global.js",
+      "sha256": "b2af030b77d8ccc6619582691dd94022b8d388230186b1a24cc736939774310c"
+    },
+    {
+      "file": "LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/jspsych/datapipe/main/LICENSE",
+      "sha256": "d3b61df056d9e79d2f3bd5adeb1a61e06d81cf45a3afa710efc25e52192efde5"
+    }
+  ]
+}
