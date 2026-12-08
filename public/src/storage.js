@@ -34,7 +34,10 @@ export function toCSV(session) {
     mode: session.mode, research_data: session.research_data, schema_version: session.schema_version,
     task_variant: session.task_variant, stimuli_source_sha256: session.stimuli_source_sha256,
     local_save_status: session.local_save_status, feedback_text: session.feedback_text,
-    feedback_status: session.feedback_status, feedback_recorded_at: session.feedback_recorded_at };
+    feedback_status: session.feedback_status, feedback_recorded_at: session.feedback_recorded_at,
+    participant_id: session.participant_id, participant_id_source: session.participant_id_source,
+    attempt_number: session.attempt_number, is_repeat: session.is_repeat,
+    had_completed_attempt: session.had_completed_attempt };
   const columns = [...new Set([...Object.keys(metadata),
     ...session.rows.flatMap((row) => Object.keys(row))])];
   const lines = [columns.map(csvCell).join(",")];

@@ -1,4 +1,4 @@
-export const APP_VERSION = "0.6.0";
+export const APP_VERSION = "0.7.0";
 export const PROTOCOL_VERSION = "java-2021-pilot-0.6";
 export const TASK_VARIANT = "bade-30";
 export const SCALE = Object.freeze({ min: 0, max: 10, step: 0.5, initial: 5 });
@@ -53,7 +53,8 @@ export function validateCompleteSession(session, dataset) {
       expectedKeys.add(key);
       const row = session.rows.find((r) => r.row_id === key);
       const interpretation = scenario.interpretations.find((i) => i.id === interpretationId);
-      if (!row || row.session_id !== session.session_id || row.scenario_id !== id || row.stage !== stage ||
+      if (!row || row.session_id !== session.session_id ||
+          (session.participant_id && row.participant_id !== session.participant_id) || row.scenario_id !== id || row.stage !== stage ||
           row.interpretation_id !== interpretationId || row.display_position !== position + 1 ||
           row.source_position !== interpretation.source_position || row.interpretation_role !== interpretation.role ||
           row.is_practice !== scenario.is_practice || row.include_in_scoring !== scenario.include_in_scoring ||

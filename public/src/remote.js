@@ -63,6 +63,8 @@ export async function uploadFeedback(session, { onReceipt, fetcher = globalThis.
   const file = state.files.feedback;
   if (feedbackUploaded(state) || file.status === "unconfirmed") return state;
   const data = { record_type: "feedback", session_id: session.session_id,
+    participant_id: session.participant_id, participant_id_source: session.participant_id_source,
+    attempt_number: session.attempt_number,
     task_variant: session.task_variant, app_version: session.app_version,
     protocol_version: session.protocol_version, stimuli_version: session.stimuli_version,
     mode: session.mode, research_data: session.research_data,

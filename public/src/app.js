@@ -5,6 +5,7 @@ import { element, button, viewport } from "./ui.js";
 import BadePlugin from "./bade-plugin.js";
 import PagePlugin from "./page-plugin.js";
 import { EXPERIMENT_ID, newUploadState, startStaging, stageRecords, uploadSession, uploadFinished, uploadFeedback, feedbackUploaded } from "./remote.js";
+import { getParticipantId, readParticipantId, newParticipantId, randomId, attemptMetadata } from "./identity.js";
 
 const root = document.getElementById("experiment");
 let stimuli;
@@ -32,6 +33,7 @@ function showHome() {
     element("p", { class: "prose" }, "Вы прочитаете короткие истории и оцените возможные объяснения происходящего. С каждой новой подсказкой информации станет больше — и вы сможете пересмотреть свои оценки."));
   const notice = element("div", { class: "notice" });
   notice.append(element("p", {}, "Вы пройдёте одну тренировочную и 30 основных историй. Эта версия предназначена для пилотной проверки задания."),
+    element("p", {}, "Пожалуйста, пройдите задание один раз. В браузере сохраняется случайный код, чтобы связывать повторные попытки. Имена и контакты не запрашиваются."),
     element("p", {}, "Ответы сохраняются в этом браузере и отправляются исследователю по ходу задания. Сразу после последней истории будут отправлены все оценки. Затем можно оставить необязательные замечания — они отправляются отдельно. Вы также сможете скачать свою копию. При прерывании прохождения уже отправленные ответы сохранятся у исследователя."));
   const error = element("div", { class: "error", role: "alert" });
   const start = button("Начать прохождение", async () => {
@@ -49,6 +51,21 @@ function showHome() {
   page.append(notice, start, error);
   try {
     const saved = loadSessions();
+    const participantId = readParticipantId();
+    const completedHere = saved.sessions.some(s => s.status === "completed" &&
+      (participantId ? s.participant_id === participantId : true));
+    if (completedHere) {
+      const warning = element("div", { class: "notice", role: "status" });
+      warning.append(element("p", {}, "В этом браузере уже есть завершённое прохождение. Если вы уже участвовали, повторять задание не нужно. Если повтор попросил исследователь, можно начать новую попытку."));
+      page.insertBefore(warning, start);
+      start.textContent = "Начать повторное прохождение";
+    }
+    if (participantId || saved.sessions.length) {
+      page.append(button("Другой участник на этом устройстве", () => {
+        try { newParticipantId(); showHome(); }
+        catch { error.textContent = "Не удалось сохранить новый код. Проверьте доступ к локальному хранилищу браузера."; }
+      }, true));
+    }
     if (saved.sessions.length) {
       const history = element("section", { class: "history-list", "aria-label": "Сохранённые прохождения" });
       history.append(element("h2", {}, "Сохранённые прохождения"));
@@ -204,11 +221,12 @@ function showUpload(feedback = false) {
 }
 
 async function startExperiment() {
-  const sessionId = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16).padStart(8, "0")).join("");
+  const participant = attemptMetadata(getParticipantId(), loadSessions().sessions);
+  const sessionId = randomId();
   const plan = createSessionPlan(stimuli);
   const { scenarios, interpretation_orders: orders } = plan;
   const now = new Date().toISOString();
-  save({ schema_version: "1.1", session_id: sessionId, status: "in_progress", phase: "instructions",
+  save({ schema_version: "1.1", session_id: sessionId, ...participant, status: "in_progress", phase: "instructions",
     task_variant: TASK_VARIANT, expected_main_ratings: 360, expected_practice_ratings: 12,
     mode: "pilot", research_data: false, started_at: now, updated_at: now,
     app_version: APP_VERSION, protocol_version: PROTOCOL_VERSION, stimuli_version: stimuli.version,
@@ -222,7 +240,7 @@ async function startExperiment() {
     on_finish: finishExperiment });
   const scenarioTrial = (scenario, index) => ({
     type: BadePlugin, scenario, order: orders[scenario.id],
-    context: { session_id: sessionId, app_version: APP_VERSION, protocol_version: PROTOCOL_VERSION,
+    context: { session_id: sessionId, participant_id: participant.participant_id, app_version: APP_VERSION, protocol_version: PROTOCOL_VERSION,
       stimuli_version: stimuli.version, scenario_sequence: index + 1, main_sequence: index, main_total: 30 },
     save_stage: (rows) => {
       save(appendRows(activeSession, rows));
