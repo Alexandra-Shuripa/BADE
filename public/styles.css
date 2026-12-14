@@ -9,9 +9,8 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.site-header { max-width: 880px; margin: auto; padding: 1.25rem 1.5rem; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.version-label, .eyebrow, .muted { color: #526371; font-size: .9rem; }
-#experiment { max-width: 880px; margin: 0 auto 2rem; padding: 0 1.5rem; }
+.eyebrow, .muted { color: #526371; font-size: .9rem; }
+#experiment { max-width: 880px; margin: 1.5rem auto 2rem; padding: 0 1.5rem; }
 .jspsych-content { width: 100%; }
 .jspsych-display-element:focus { outline: none; }
 h1 { font-size: clamp(1.45rem, 3.5vw, 1.9rem); line-height: 1.25; margin: .4rem 0 1.25rem; font-weight: 650; }
@@ -63,8 +62,7 @@ textarea:focus-visible { outline: 3px solid #c47425; outline-offset: 3px; }
 .error p:last-child { margin-bottom: 0; }
 .prototype-note { margin-top: 1.25rem; font-size: .9rem; color: #526371; }
 @media (max-width: 540px) {
-  .site-header { padding: .9rem 1rem; }
-  #experiment { padding: 0 1rem; }
+  #experiment { margin-top: 1rem; padding: 0 1rem; }
   .page { padding: 1.1rem; }
   .story { padding: .85rem; }
   .rating-row { padding: .85rem 0; }
@@ -89,4 +87,19 @@ textarea:focus-visible { outline: 3px solid #c47425; outline-offset: 3px; }
 .question .scale-word { display: block; }
 @media (max-width: 540px) {
   .question .scale-word { font-size: .82rem; hyphens: auto; }
+}
+
+.questionnaire { max-width: 46rem; margin-inline: auto; }
+.questionnaire h1:focus { outline: none; }
+.questionnaire .question { margin: 0; padding: 1rem 0; }
+.answer-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.answer-options label { display: flex; align-items: center; gap: .6rem; padding: .6rem .8rem; min-height: 46px; border: 1px solid var(--border); border-radius: .35rem; cursor: pointer; }
+.answer-options input { flex: none; margin: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.answer-options label:has(input:checked) { border-color: var(--accent); background: #edf3f7; }
+.age-input { display: block; width: 7rem; font: inherit; border: 1px solid var(--border); border-radius: .35rem; padding: .6rem .8rem; }
+.questionnaire .actions { justify-content: space-between; }
+@media (max-width: 640px) {
+  .answer-options:has(label:nth-child(3)) { grid-template-columns: 1fr; }
+  .answer-options label { padding: .55rem; gap: .4rem; overflow-wrap: anywhere; }
+  .questionnaire .actions button { flex-grow: 1; }
 }

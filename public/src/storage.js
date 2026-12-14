@@ -38,8 +38,8 @@ export function toCSV(session) {
     participant_id: session.participant_id, participant_id_source: session.participant_id_source,
     attempt_number: session.attempt_number, is_repeat: session.is_repeat,
     had_completed_attempt: session.had_completed_attempt };
-  // Keep the 372 BADE rows intact. Store free text once, on the first row.
-  const answers = session.vignette?.answers ?? {};
+  // Store the questionnaire and vignette once, without duplicating sensitive data.
+  const answers = { ...session.questionnaire, ...session.vignette?.answers };
   if (session.vignette) {
     const { version, group, source, position } = session.vignette;
     Object.assign(metadata, { vignette_version: version, vignette_group: group,
@@ -48,7 +48,9 @@ export function toCSV(session) {
   const columns = [...new Set([...Object.keys(metadata), ...Object.keys(answers),
     ...session.rows.flatMap((row) => Object.keys(row))])];
   const lines = [columns.map(csvCell).join(",")];
-  for (const [index, row] of session.rows.entries()) {
+  // A participant can leave after the questionnaire, before the first BADE rating.
+  const rows = session.questionnaire && !session.rows.length ? [{}] : session.rows;
+  for (const [index, row] of rows.entries()) {
     const exported = { ...row, ...metadata, ...(index === 0 ? answers : {}) };
     lines.push(columns.map((key) => csvCell(exported[key])).join(","));
   }

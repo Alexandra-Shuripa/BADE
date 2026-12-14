@@ -1,3 +1,4 @@
+import { showQuestionnaire, validateQuestionnaire } from "./questionnaire.js";
 import { assignmentFor } from "./assignment.js";
 import { VIGNETTE_VERSION, validateVignette } from "./vignette.js";
 import { showVignette, debriefing } from "./vignette-ui.js";
@@ -35,24 +36,18 @@ function showHome() {
     element("h1", {}, "Как меняется объяснение истории"),
     element("p", { class: "prose" }, "Вы прочитаете короткие истории и оцените возможные объяснения происходящего. С каждой новой подсказкой информации станет больше — и вы сможете пересмотреть свои оценки."));
   const notice = element("div", { class: "notice" });
-  notice.append(element("p", {}, "Сначала вы пройдёте тренировку и 30 коротких историй. Затем прочитаете ещё одну историю в двух частях и ответите на вопросы своими словами или по шкале от 1 до 7."),
+  notice.append(element("p", {}, "Сначала вы ответите на шесть вопросов о себе, пройдёте тренировку и оцените объяснения к 30 коротким историям. Затем прочитаете ещё одну историю в двух частях и ответите на вопросы своими словами или по шкале от 1 до 7."),
     element("p", {}, "Пожалуйста, пройдите задание один раз. В браузере сохраняется случайный код, чтобы связывать повторные попытки. Имена и контакты не запрашиваются."),
     element("p", {}, "Ответы сохраняются в этом браузере и отправляются исследователю по ходу задания. После последнего вопроса будут отправлены все ответы. Затем можно оставить необязательные замечания — они отправляются отдельно. Вы также сможете скачать свою копию. При прерывании прохождения уже отправленные ответы сохранятся у исследователя."));
   const error = element("div", { class: "error", role: "alert" });
-  const start = button("Начать прохождение", async () => {
-    start.disabled = true;
-    const changeParticipant = page.querySelector(".change-participant");
-    if (changeParticipant) changeParticipant.disabled = true;
-    try { await startExperiment(); }
-    catch (e) {
-      console.error(e);
-      if (activeSession) showFailure(e);
-      else {
-        error.textContent = "Не удалось начать прохождение. Проверьте подключение и доступ браузера к локальному хранилищу. Если ошибка повторится, сообщите исследователю.";
-        if (changeParticipant) changeParticipant.disabled = false;
-        start.disabled = false;
+  const start = button("Начать прохождение", () => {
+    showQuestionnaire(root, async answers => {
+      try { await startExperiment(answers); }
+      catch (error) {
+        if (!activeSession) throw error;
+        showFailure(error);
       }
-    }
+    }, showHome);
   });
   page.append(notice, start, error);
   try {
@@ -71,13 +66,13 @@ function showHome() {
         try { newParticipantId(); showHome(); }
         catch { error.textContent = "Не удалось сохранить новый код. Проверьте доступ к локальному хранилищу браузера."; }
       }, true);
-      change.classList.add("change-participant");
       page.append(change);
     }
-    if (saved.sessions.length) {
+    const visibleSessions = saved.sessions.filter(s => !s.questionnaire || s.participant_id === participantId);
+    if (visibleSessions.length) {
       const history = element("section", { class: "history-list", "aria-label": "Сохранённые прохождения" });
       history.append(element("h2", {}, "Сохранённые прохождения"));
-      for (let session of saved.sessions) {
+      for (let session of visibleSessions) {
         if (session.status === "in_progress") {
           session = { ...session, status: "interrupted", interruption_detected_at: new Date().toISOString() };
           try { saveSession(session); } catch { /* The existing snapshot remains downloadable. */ }
@@ -141,6 +136,7 @@ function startVignette() {
 
 function finishExperiment() {
   try {
+    validateQuestionnaire(activeSession.questionnaire);
     validateCompleteSession(activeSession, stimuli);
     validateVignette(activeSession.vignette);
   }
@@ -249,7 +245,7 @@ function showUpload(feedback = false) {
   void send();
 }
 
-async function startExperiment() {
+async function startExperiment(questionnaire) {
   const participant = attemptMetadata(getParticipantId(), loadSessions().sessions);
   const assignment = await assignmentFor(participant.participant_id);
   const sessionId = randomId();
@@ -257,6 +253,7 @@ async function startExperiment() {
   const { scenarios, interpretation_orders: orders } = plan;
   const now = new Date().toISOString();
   save({ schema_version: "1.1", session_id: sessionId, ...participant, status: "in_progress", phase: "instructions",
+    questionnaire, remote_upload: newUploadState(sessionId),
     vignette: { version: VIGNETTE_VERSION, ...assignment, answers: {}, completed_pages: {} },
     task_variant: TASK_VARIANT, expected_main_ratings: 360, expected_practice_ratings: 12,
     mode: "pilot", research_data: false, started_at: now, updated_at: now,
@@ -264,7 +261,6 @@ async function startExperiment() {
     stimuli_source_sha256: stimuli.source_sha256, scenario_order: plan.scenario_order,
     interpretation_orders: orders, user_agent: navigator.userAgent, language: navigator.language,
     initial_environment: viewport(), feedback_status: "pending", feedback_text: "", rows: [], events: [] });
-  save({ ...activeSession, remote_upload: newUploadState(sessionId) });
   remoteStream = startStaging(activeSession);
   root.replaceChildren();
   const jsPsych = globalThis.initJsPsych({ display_element: root, auto_update_progress_bar: false,
