@@ -1,5 +1,5 @@
 import { SCALE, createTrialState, setRating, stageRows, advanceStage } from "./model.js";
-import { element, button, viewport } from "./ui.js";
+import { element, button, viewport, ratingControl } from "./ui.js";
 
 const { ParameterType } = globalThis.jsPsychModule;
 
@@ -39,34 +39,13 @@ export default class BadePlugin {
       const interpretation = trial.scenario.interpretations.find((i) => i.id === id);
       const row = element("div", { class: "rating-row" });
       const label = element("label", { class: "rating-label", for: id }, interpretation.text);
-      const control = element("div", { class: "rating-control" });
-      const input = element("input", { class: "rating-slider", id, type: "range", min: SCALE.min,
-        max: SCALE.max, step: SCALE.step, value: SCALE.initial, "aria-describedby": `${id}-scale` });
-      const output = element("output", { class: "rating-value", for: id }, "5,0");
-      const labels = element("div", { class: "scale-labels", id: `${id}-scale`,
-        "aria-label": "0 — неправдоподобно; 5 — отчасти правдоподобно; 10 — очень правдоподобно" });
-      for (const [value, text] of [["0", "Неправдоподобно"], ["5", "Отчасти правдоподобно"], ["10", "Очень правдоподобно"]]) {
-        const label = element("span");
-        label.append(element("span", { class: "scale-number" }, value), element("span", { class: "scale-word" }, text));
-        labels.append(label);
-      }
-      input.setAttribute("aria-valuetext", "5,0 из 10");
+      const { control, input } = ratingControl(id, SCALE,
+        ["Неправдоподобно", "Отчасти правдоподобно", "Очень правдоподобно"]);
       input.addEventListener("pointerdown", () => { state.interacted[id] = true; });
       input.addEventListener("keydown", (event) => {
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key)) state.interacted[id] = true;
       });
-      input.addEventListener("input", () => {
-        setRating(state, id, Number(input.value));
-        output.textContent = Number(input.value).toFixed(1).replace(".", ",");
-        input.setAttribute("aria-valuetext", `${output.textContent} из 10`);
-      });
-      const scale = element("div", { class: "rating-scale" });
-      const ticks = element("div", { class: "scale-ticks", "aria-hidden": "true" });
-      for (let value = SCALE.min; value <= SCALE.max; value += SCALE.step) {
-        ticks.append(element("span", { class: Number.isInteger(value) ? "major" : "minor" }));
-      }
-      scale.append(input, ticks);
-      control.append(scale, output, labels);
+      input.addEventListener("input", () => setRating(state, id, Number(input.value)));
       row.append(label, control);
       explanations.append(row);
     }
@@ -112,7 +91,7 @@ export default class BadePlugin {
       heading.textContent = `Часть ${state.stage} из 3`;
       next.textContent = state.stage !== 3 ? "Следующая подсказка" : trial.scenario.is_practice ?
         "Завершить тренировку" : trial.context.main_sequence === trial.context.main_total ?
-          "Завершить задание" : "Следующая история";
+          "Перейти ко второй части" : "Следующая история";
     };
     updateHeading();
     const footer = element("div", { class: "trial-footer" });

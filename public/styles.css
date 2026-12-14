@@ -76,3 +76,17 @@ textarea:focus-visible { outline: 3px solid #c47425; outline-offset: 3px; }
   .trial-footer button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+.vignette { max-width: 46rem; margin-inline: auto; }
+.vignette h1:focus { outline: none; }
+.vignette > p:not(.eyebrow) { line-height: 1.65; }
+.question { min-width: 0; border: 0; margin: 0; padding: 1.25rem 0; }
+.question + .question { border-top: 1px solid var(--border); }
+.question legend { float: left; width: 100%; padding: 0; margin-bottom: .8rem; font-weight: 550; }
+.question legend + * { clear: both; }
+.question textarea { margin: 0; }
+.question .scale-labels { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); overflow-wrap: anywhere; }
+.question .scale-word { display: block; }
+@media (max-width: 540px) {
+  .question .scale-word { font-size: .82rem; hyphens: auto; }
+}

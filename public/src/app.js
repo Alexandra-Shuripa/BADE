@@ -1,3 +1,6 @@
+import { assignmentFor } from "./assignment.js";
+import { VIGNETTE_VERSION, validateVignette } from "./vignette.js";
+import { showVignette, debriefing } from "./vignette-ui.js";
 import { APP_VERSION, PROTOCOL_VERSION, TASK_VARIANT, createSessionPlan, validateCompleteSession,
   appendRows, validateScenario } from "./model.js";
 import { saveSession, loadSessions, downloadSession } from "./storage.js";
@@ -32,18 +35,21 @@ function showHome() {
     element("h1", {}, "Как меняется объяснение истории"),
     element("p", { class: "prose" }, "Вы прочитаете короткие истории и оцените возможные объяснения происходящего. С каждой новой подсказкой информации станет больше — и вы сможете пересмотреть свои оценки."));
   const notice = element("div", { class: "notice" });
-  notice.append(element("p", {}, "Вы пройдёте одну тренировочную и 30 основных историй. Эта версия предназначена для пилотной проверки задания."),
+  notice.append(element("p", {}, "Сначала вы пройдёте тренировку и 30 коротких историй. Затем прочитаете ещё одну историю в двух частях и ответите на вопросы своими словами или по шкале от 1 до 7."),
     element("p", {}, "Пожалуйста, пройдите задание один раз. В браузере сохраняется случайный код, чтобы связывать повторные попытки. Имена и контакты не запрашиваются."),
-    element("p", {}, "Ответы сохраняются в этом браузере и отправляются исследователю по ходу задания. Сразу после последней истории будут отправлены все оценки. Затем можно оставить необязательные замечания — они отправляются отдельно. Вы также сможете скачать свою копию. При прерывании прохождения уже отправленные ответы сохранятся у исследователя."));
+    element("p", {}, "Ответы сохраняются в этом браузере и отправляются исследователю по ходу задания. После последнего вопроса будут отправлены все ответы. Затем можно оставить необязательные замечания — они отправляются отдельно. Вы также сможете скачать свою копию. При прерывании прохождения уже отправленные ответы сохранятся у исследователя."));
   const error = element("div", { class: "error", role: "alert" });
   const start = button("Начать прохождение", async () => {
     start.disabled = true;
+    const changeParticipant = page.querySelector(".change-participant");
+    if (changeParticipant) changeParticipant.disabled = true;
     try { await startExperiment(); }
     catch (e) {
       console.error(e);
       if (activeSession) showFailure(e);
       else {
-        error.textContent = "Не удалось начать прохождение. Проверьте, разрешено ли этому сайту локальное сохранение в браузере, и попробуйте ещё раз.";
+        error.textContent = "Не удалось начать прохождение. Проверьте подключение и доступ браузера к локальному хранилищу. Если ошибка повторится, сообщите исследователю.";
+        if (changeParticipant) changeParticipant.disabled = false;
         start.disabled = false;
       }
     }
@@ -61,10 +67,12 @@ function showHome() {
       start.textContent = "Начать повторное прохождение";
     }
     if (participantId || saved.sessions.length) {
-      page.append(button("Другой участник на этом устройстве", () => {
+      const change = button("Другой участник на этом устройстве", () => {
         try { newParticipantId(); showHome(); }
         catch { error.textContent = "Не удалось сохранить новый код. Проверьте доступ к локальному хранилищу браузера."; }
-      }, true));
+      }, true);
+      change.classList.add("change-participant");
+      page.append(change);
     }
     if (saved.sessions.length) {
       const history = element("section", { class: "history-list", "aria-label": "Сохранённые прохождения" });
@@ -115,8 +123,27 @@ function showFailure(error) {
   root.replaceChildren(page);
 }
 
+function withVignetteRecord(record, phase) {
+  const { vignette } = activeSession;
+  return { ...activeSession, phase, updated_at: record.recorded_at,
+    vignette: { ...vignette, answers: { ...vignette.answers, ...record.answers },
+      completed_pages: { ...vignette.completed_pages, [record.page]: record.recorded_at } } };
+}
+
+function startVignette() {
+  activeSession.phase = "part_a";
+  showVignette(root, activeSession.vignette.group, (record, next) => {
+    save(withVignetteRecord(record, next));
+    stageRecords(remoteStream, [{ record_type: "vignette", session_id: activeSession.session_id,
+      group: activeSession.vignette.group, ...record }]);
+  }, record => downloadSession(withVignetteRecord(record, activeSession.phase), "json"), finishExperiment);
+}
+
 function finishExperiment() {
-  try { validateCompleteSession(activeSession, stimuli); }
+  try {
+    validateCompleteSession(activeSession, stimuli);
+    validateVignette(activeSession.vignette);
+  }
   catch (error) { showFailure(error); return; }
   const candidate = { ...activeSession, status: "completed", completed_at: new Date().toISOString(),
     updated_at: new Date().toISOString(), phase: "finished", local_save_status: "saved" };
@@ -161,6 +188,7 @@ function showFeedback() {
     showUpload(true);
   });
   page.append(element("h1", {}, "Ваши замечания"),
+    ...(activeSession.vignette ? [debriefing()] : []),
     element("p", {}, ["json", "csv"].some(format => activeSession.remote_upload.files[format].status === "queued") ?
       "Все истории пройдены. Основные ответы приняты сервисом сохранения; их доставка исследователю ожидает завершения. Замечания можно оставить ниже." :
       "Все истории пройдены. Основные ответы уже отправлены исследователю. Замечания можно оставить ниже."),
@@ -209,7 +237,8 @@ function showUpload(feedback = false) {
     } finally { uploading = false; home.disabled = false; }
   }
   page.append(element("h1", {}, feedback ? "Задание завершено" : "Сохранение ответов"),
-    element("p", {}, "Спасибо! Вы прошли тренировку и все 30 историй."),
+    element("p", {}, "Спасибо за участие!"),
+    ...(activeSession.vignette && !feedback ? [debriefing()] : []),
     status, retry,
     element("p", {}, "Ответы и замечания также сохранены в этом браузере. Можно скачать JSON и CSV для себя."),
     // Build downloads at click time, including the latest transport receipts.
@@ -222,11 +251,13 @@ function showUpload(feedback = false) {
 
 async function startExperiment() {
   const participant = attemptMetadata(getParticipantId(), loadSessions().sessions);
+  const assignment = await assignmentFor(participant.participant_id);
   const sessionId = randomId();
   const plan = createSessionPlan(stimuli);
   const { scenarios, interpretation_orders: orders } = plan;
   const now = new Date().toISOString();
   save({ schema_version: "1.1", session_id: sessionId, ...participant, status: "in_progress", phase: "instructions",
+    vignette: { version: VIGNETTE_VERSION, ...assignment, answers: {}, completed_pages: {} },
     task_variant: TASK_VARIANT, expected_main_ratings: 360, expected_practice_ratings: 12,
     mode: "pilot", research_data: false, started_at: now, updated_at: now,
     app_version: APP_VERSION, protocol_version: PROTOCOL_VERSION, stimuli_version: stimuli.version,
@@ -237,7 +268,7 @@ async function startExperiment() {
   remoteStream = startStaging(activeSession);
   root.replaceChildren();
   const jsPsych = globalThis.initJsPsych({ display_element: root, auto_update_progress_bar: false,
-    on_finish: finishExperiment });
+    on_finish: startVignette });
   const scenarioTrial = (scenario, index) => ({
     type: BadePlugin, scenario, order: orders[scenario.id],
     context: { session_id: sessionId, participant_id: participant.participant_id, app_version: APP_VERSION, protocol_version: PROTOCOL_VERSION,
