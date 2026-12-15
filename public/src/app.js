@@ -66,9 +66,6 @@ function showHome() {
     const completedHere = saved.sessions.some(s => s.status === "completed" &&
       (participantId ? s.participant_id === participantId : true));
     if (completedHere) {
-      const warning = element("div", { class: "notice", role: "status" });
-      warning.append(element("p", {}, "В этом браузере уже есть завершённое прохождение. Если вы уже участвовали, повторять задание не нужно. Если повтор попросил исследователь, можно начать новую попытку."));
-      page.insertBefore(warning, consentForm);
       start.textContent = "Начать повторное прохождение";
     }
     if (participantId || saved.sessions.length) {
