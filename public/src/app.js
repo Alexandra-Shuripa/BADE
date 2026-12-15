@@ -1,7 +1,8 @@
-import { showQuestionnaire, validateQuestionnaire } from "./questionnaire.js";
+import { QUESTIONNAIRE_VERSION, showQuestionnaire, validateQuestionnaire } from "./questionnaire.js";
+import { STUDY_TEXT_VERSION, studyText, consentFields, validateConsent, debriefing } from "./study-pages.js";
 import { assignmentFor } from "./assignment.js";
 import { VIGNETTE_VERSION, validateVignette } from "./vignette.js";
-import { showVignette, debriefing } from "./vignette-ui.js";
+import { showVignette } from "./vignette-ui.js";
 import { APP_VERSION, PROTOCOL_VERSION, TASK_VARIANT, createSessionPlan, validateCompleteSession,
   appendRows, validateScenario } from "./model.js";
 import { saveSession, loadSessions, downloadSession } from "./storage.js";
@@ -32,24 +33,32 @@ function save(candidate) {
 function showHome() {
   activeSession = null;
   const page = element("section", { class: "page" });
-  page.append(element("p", { class: "eyebrow" }, "Знакомство с заданием"),
-    element("h1", {}, "Как меняется объяснение истории"),
-    element("p", { class: "prose" }, "Вы прочитаете короткие истории и оцените возможные объяснения происходящего. С каждой новой подсказкой информации станет больше — и вы сможете пересмотреть свои оценки."));
+  page.append(element("h1", {}, "Участие в исследовании"));
+  for (const text of studyText.introduction) page.append(element("p", { class: "prose" }, text));
   const notice = element("div", { class: "notice" });
   notice.append(element("p", {}, "Сначала вы ответите на шесть вопросов о себе, пройдёте тренировку и оцените объяснения к 30 коротким историям. Затем прочитаете ещё одну историю в двух частях и ответите на вопросы своими словами или по шкале от 1 до 7."),
     element("p", {}, "Пожалуйста, пройдите задание один раз. В браузере сохраняется случайный код, чтобы связывать повторные попытки. Имена и контакты не запрашиваются."),
     element("p", {}, "Ответы сохраняются в этом браузере и отправляются исследователю по ходу задания. После последнего вопроса будут отправлены все ответы. Затем можно оставить необязательные замечания — они отправляются отдельно. Вы также сможете скачать свою копию. При прерывании прохождения уже отправленные ответы сохранятся у исследователя."));
   const error = element("div", { class: "error", role: "alert" });
-  const start = button("Начать прохождение", () => {
+  const consentForm = element("form", { class: "consent-form", autocomplete: "off" });
+  const start = element("button", { type: "submit" }, "Начать прохождение");
+  consentForm.append(consentFields(), start);
+  consentForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!consentForm.reportValidity()) return;
+    const data = new FormData(consentForm);
+    const consent = { version: STUDY_TEXT_VERSION, accepted_at: new Date().toISOString(),
+      information_read: data.has("information_read"), voluntary_participation: data.has("voluntary_participation"),
+      adult: data.has("adult") };
     showQuestionnaire(root, async answers => {
-      try { await startExperiment(answers); }
+      try { await startExperiment(answers, consent); }
       catch (error) {
         if (!activeSession) throw error;
         showFailure(error);
       }
     }, showHome);
   });
-  page.append(notice, start, error);
+  page.append(notice, consentForm, error);
   try {
     const saved = loadSessions();
     const participantId = readParticipantId();
@@ -58,7 +67,7 @@ function showHome() {
     if (completedHere) {
       const warning = element("div", { class: "notice", role: "status" });
       warning.append(element("p", {}, "В этом браузере уже есть завершённое прохождение. Если вы уже участвовали, повторять задание не нужно. Если повтор попросил исследователь, можно начать новую попытку."));
-      page.insertBefore(warning, start);
+      page.insertBefore(warning, consentForm);
       start.textContent = "Начать повторное прохождение";
     }
     if (participantId || saved.sessions.length) {
@@ -137,6 +146,7 @@ function startVignette() {
 function finishExperiment() {
   try {
     validateQuestionnaire(activeSession.questionnaire);
+    validateConsent(activeSession.consent);
     validateCompleteSession(activeSession, stimuli);
     validateVignette(activeSession.vignette);
   }
@@ -233,8 +243,7 @@ function showUpload(feedback = false) {
     } finally { uploading = false; home.disabled = false; }
   }
   page.append(element("h1", {}, feedback ? "Задание завершено" : "Сохранение ответов"),
-    element("p", {}, "Спасибо за участие!"),
-    ...(activeSession.vignette && !feedback ? [debriefing()] : []),
+    ...(activeSession.vignette ? [debriefing()] : []),
     status, retry,
     element("p", {}, "Ответы и замечания также сохранены в этом браузере. Можно скачать JSON и CSV для себя."),
     // Build downloads at click time, including the latest transport receipts.
@@ -245,7 +254,9 @@ function showUpload(feedback = false) {
   void send();
 }
 
-async function startExperiment(questionnaire) {
+async function startExperiment(questionnaire, consent) {
+  validateConsent(consent);
+  validateQuestionnaire(questionnaire);
   const participant = attemptMetadata(getParticipantId(), loadSessions().sessions);
   const assignment = await assignmentFor(participant.participant_id);
   const sessionId = randomId();
@@ -253,7 +264,8 @@ async function startExperiment(questionnaire) {
   const { scenarios, interpretation_orders: orders } = plan;
   const now = new Date().toISOString();
   save({ schema_version: "1.1", session_id: sessionId, ...participant, status: "in_progress", phase: "instructions",
-    questionnaire, remote_upload: newUploadState(sessionId),
+    questionnaire, questionnaire_version: QUESTIONNAIRE_VERSION, consent,
+    study_text_version: STUDY_TEXT_VERSION, remote_upload: newUploadState(sessionId),
     vignette: { version: VIGNETTE_VERSION, ...assignment, answers: {}, completed_pages: {} },
     task_variant: TASK_VARIANT, expected_main_ratings: 360, expected_practice_ratings: 12,
     mode: "pilot", research_data: false, started_at: now, updated_at: now,
@@ -291,6 +303,10 @@ async function startExperiment(questionnaire) {
         "Начальные оценки новой истории снова будут равны 5. Вы можете пользоваться всей шкалой от 0 до 10.",
       ] },
     ...scenarios.slice(1).map((scenario, index) => scenarioTrial(scenario, index + 1)),
+    { type: PagePlugin, title: "Первый блок завершён", text: studyText.transition,
+      on_start: () => { activeSession.phase = "between_blocks"; } },
+    { type: PagePlugin, title: "Перед второй частью", button_label: "Прочитать историю", text: studyText.vignette_instructions,
+      on_start: () => { activeSession.phase = "vignette_instructions"; } },
   ]);
 }
 

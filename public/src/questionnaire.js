@@ -1,35 +1,39 @@
 import { element, button } from "./ui.js";
 
-const yesNo = ["Да", "Нет"];
+export const QUESTIONNAIRE_VERSION = "vstavki-v2";
 const questions = [
   { id: "sex", label: "Ваш пол", options: ["Мужской", "Женский"] },
   { id: "age", label: "Сколько вам полных лет?" },
   { id: "education", label: "Ваш уровень образования",
     options: ["Среднее", "Незаконченное высшее", "Высшее", "Учёная степень"] },
-  { id: "psychology_education", label: "Есть ли у вас психологическое образование?", options: yesNo },
-  { id: "mental_health_contact", label: "Есть ли у вас контакт с людьми с диагностированными психическими расстройствами?",
-    options: ["Личный контакт", "Профессиональный контакт", "Оба варианта", "Нет контакта"] },
-  { id: "diagnosed_mental_disorder", label: "Есть ли у вас диагностированные психические расстройства?", options: yesNo },
+  { id: "psychology_education", label: "Есть ли у вас образование в области психологии или получаете ли вы его сейчас?",
+    options: ["Нет", "Да, высшее психологическое образование (законченное)", "Да, получаю высшее психологическое образование — студент(ка) психологического направления", "Да, неполное высшее психологическое образование (учёба не завершена)", "Да, повышение квалификации или профессиональная переподготовка по психологии"] },
+  { id: "mental_health_contact", label: "Был ли у вас контакт с людьми с психическими расстройствами?",
+    help: "Здесь имеются в виду люди, у которых было или есть состояние, по поводу которого они могли обращаться к психиатру, психотерапевту или получать лечение. Выберите один вариант.",
+    options: ["Только в рамках работы, учебы или волонтерства", "Только личный контакт: родственники, друзья, знакомые", "И в рамках работы/учёбы/волонтерства, и личный контакт", "Контакта не было"] },
+  { id: "mental_health_experience", label: "Был ли у вас когда-либо собственный опыт психического расстройства или обращения за помощью по этому поводу?",
+    options: ["Да", "Нет", "Не хочу отвечать"] },
 ];
 
 export function validateQuestionnaire(answers) {
   for (const { id, options } of questions) {
     const value = answers?.[id];
-    const valid = options ? options.includes(value) : Number.isSafeInteger(value) && value > 0;
+    const valid = options ? options.includes(value) : Number.isSafeInteger(value) && value >= 18;
     if (!valid) throw new Error("Проверьте ответ на вопрос анкеты.");
   }
 }
 
-function questionField({ id, label, options }, index) {
+function questionField({ id, label, help, options }, index) {
   const field = element("fieldset", { class: "question" });
   const title = element("legend", {}, `${index + 1}. ${label}`);
   field.append(title);
+  if (help) field.append(element("p", { class: "muted" }, help));
   if (!options) {
     const input = element("input", { id, name: id, type: "text", inputmode: "numeric",
       pattern: "[0-9]{1,3}", required: "", "aria-label": label, class: "age-input" });
     input.addEventListener("input", () => {
-      input.setCustomValidity(/^[0-9]{1,3}$/.test(input.value) && Number(input.value) > 0
-        ? "" : "Укажите возраст в полных годах целым положительным числом.");
+      input.setCustomValidity(/^[0-9]{1,3}$/.test(input.value) && Number(input.value) >= 18
+        ? "" : "Укажите возраст в полных годах. Участие доступно с 18 лет.");
     });
     field.append(input);
   } else {

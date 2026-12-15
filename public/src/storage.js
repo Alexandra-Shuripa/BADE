@@ -40,6 +40,12 @@ export function toCSV(session) {
     had_completed_attempt: session.had_completed_attempt };
   // Store the questionnaire and vignette once, without duplicating sensitive data.
   const answers = { ...session.questionnaire, ...session.vignette?.answers };
+  if (session.consent) {
+    Object.assign(answers, { study_text_version: session.study_text_version,
+      questionnaire_version: session.questionnaire_version, consent_version: session.consent.version,
+      consent_accepted_at: session.consent.accepted_at, consent_information_read: session.consent.information_read,
+      consent_voluntary_participation: session.consent.voluntary_participation, consent_adult: session.consent.adult });
+  }
   if (session.vignette) {
     const { version, group, source, position } = session.vignette;
     Object.assign(metadata, { vignette_version: version, vignette_group: group,
