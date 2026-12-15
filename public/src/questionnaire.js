@@ -55,7 +55,7 @@ export function showQuestionnaire(root, onContinue, onBack) {
   const form = element("form", { autocomplete: "off" });
   page.append(heading,
     element("p", {}, "Ответьте на все шесть вопросов. В каждом вопросе с вариантами выберите один ответ."),
-    element("p", { class: "notice" }, "Когда вы перейдёте к инструкции, ответы анкеты сохранятся в этом браузере и будут отправлены исследователю вместе с кодом участника. Указывать конкретный диагноз не нужно."),
+    element("p", { class: "notice" }, "Когда вы перейдёте к инструкции, ответы анкеты сохранятся в этом браузере и будут отправлены исследователю вместе с кодом участника."),
     form);
   form.append(...questions.map(questionField));
   const actions = element("div", { class: "actions" });

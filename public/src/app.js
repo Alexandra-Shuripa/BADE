@@ -32,20 +32,21 @@ function save(candidate) {
 
 function showHome() {
   activeSession = null;
-  const page = element("section", { class: "page" });
+  const page = element("section", { class: "page study-introduction" });
   page.append(element("h1", {}, "Участие в исследовании"));
   for (const text of studyText.introduction) page.append(element("p", { class: "prose" }, text));
-  const notice = element("div", { class: "notice" });
-  notice.append(element("p", {}, "Сначала вы ответите на шесть вопросов о себе, пройдёте тренировку и оцените объяснения к 30 коротким историям. Затем прочитаете ещё одну историю в двух частях и ответите на вопросы своими словами или по шкале от 1 до 7."),
-    element("p", {}, "Пожалуйста, пройдите задание один раз. В браузере сохраняется случайный код, чтобы связывать повторные попытки. Имена и контакты не запрашиваются."),
-    element("p", {}, "Ответы сохраняются в этом браузере и отправляются исследователю по ходу задания. После последнего вопроса будут отправлены все ответы. Вы также сможете скачать свою копию. При прерывании прохождения уже отправленные ответы сохранятся у исследователя."));
   const error = element("div", { class: "error", role: "alert" });
   const consentForm = element("form", { class: "consent-form", autocomplete: "off" });
   const start = element("button", { type: "submit" }, "Начать прохождение");
   consentForm.append(consentFields(), start);
+  const updateConsent = () => {
+    start.disabled = !Array.from(consentForm.querySelectorAll('input[type="checkbox"]')).every(input => input.checked);
+  };
+  consentForm.addEventListener("change", updateConsent);
+  updateConsent();
   consentForm.addEventListener("submit", event => {
     event.preventDefault();
-    if (!consentForm.reportValidity()) return;
+    if (start.disabled || !consentForm.reportValidity()) return;
     const data = new FormData(consentForm);
     const consent = { version: STUDY_TEXT_VERSION, accepted_at: new Date().toISOString(),
       information_read: data.has("information_read"), voluntary_participation: data.has("voluntary_participation"),
@@ -58,7 +59,7 @@ function showHome() {
       }
     }, showHome);
   });
-  page.append(notice, consentForm, error);
+  page.append(consentForm, error);
   try {
     const saved = loadSessions();
     const participantId = readParticipantId();

@@ -107,3 +107,10 @@ textarea:focus-visible { outline: 3px solid #c47425; outline-offset: 3px; }
   .answer-options label { padding: .55rem; gap: .4rem; overflow-wrap: anywhere; }
   .questionnaire .actions button { flex-grow: 1; }
 }
+
+.study-introduction > .prose { max-width: none; text-align: justify; hyphens: auto; }
+.questionnaire .answer-options { display: flex; flex-direction: column; gap: .25rem; }
+.questionnaire .answer-options label { align-items: flex-start; border: 0; border-radius: 0; background: transparent; padding: .5rem 0; }
+.questionnaire .answer-options input { margin-top: .2rem; }
+
+.questionnaire .answer-options label:has(input:checked) { background: transparent; }
