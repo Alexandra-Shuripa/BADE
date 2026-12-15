@@ -4,11 +4,11 @@ export const EXPERIMENT_ID = "CCPlllEbdK7u";
 export const DATA_ENDPOINT = "https://pipe.jspsych.org/api/data/";
 const accepted = new Set(["stored", "queued"]);
 
-export function newUploadState(sessionId) {
+export function newUploadState(sessionId, { feedback = true } = {}) {
   return { experiment_id: EXPERIMENT_ID, files: {
     ...Object.fromEntries(["json", "csv"].map(format =>
       [format, { filename: `bade-pilot-${sessionId}.${format}`, status: "pending" }])),
-    feedback: { filename: `bade-pilot-${sessionId}-feedback.json`, status: "pending" },
+    ...(feedback ? { feedback: { filename: `bade-pilot-${sessionId}-feedback.json`, status: "pending" } } : {}),
   } };
 }
 

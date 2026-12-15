@@ -28,6 +28,7 @@ export function ratingControl(id, { min, max, step, initial }, anchors, requireC
   const output = element("output", { class: "rating-value", for: id });
   const labels = element("div", { class: "scale-labels", id: `${id}-scale` });
   for (const [value, text] of [[min, anchors[0]], [initial, anchors[1]], [max, anchors[2]]]) {
+    if (requireChoice && value === initial) continue;
     const label = element("span");
     label.append(element("span", { class: "scale-number" }, String(value)));
     if (text) label.append(element("span", { class: "scale-word" }, text));

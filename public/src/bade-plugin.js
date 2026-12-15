@@ -24,8 +24,6 @@ export default class BadePlugin {
     let busy = false;
     let pendingRows = null;
     const section = element("section", { "data-scenario-id": trial.scenario.id });
-    const eyebrow = element("p", { class: "eyebrow" }, trial.scenario.is_practice ? "Тренировочная история" :
-      `История ${trial.context.main_sequence} из ${trial.context.main_total}`);
     const heading = element("h1");
     const story = element("div", { class: "story", "aria-label": "Подсказки" });
     const addStatement = (index) => story.append(element("p", {}, trial.scenario.statements[index]));
@@ -96,7 +94,7 @@ export default class BadePlugin {
     updateHeading();
     const footer = element("div", { class: "trial-footer" });
     footer.append(next);
-    section.append(eyebrow, heading, story, mobileLegend, explanations, hint, footer, error);
+    section.append(heading, story, mobileLegend, explanations, hint, footer, error);
     display.replaceChildren(section);
     window.scrollTo(0, 0);
   }

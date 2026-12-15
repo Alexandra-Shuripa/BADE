@@ -7,7 +7,9 @@ function questionField({ id, text, scale }) {
   const field = element("fieldset", { class: "question" });
   field.append(element("legend", {}, text));
   if (!scale) {
-    field.append(element("textarea", { name: id, rows: 3, required: "", "aria-label": text }));
+    const input = element("textarea", { name: id, rows: 3, required: "", "aria-label": text });
+    input.addEventListener("input", () => input.setCustomValidity(input.value.trim() ? "" : "Пожалуйста, ответьте на вопрос."));
+    field.append(input);
     return field;
   }
   const { control, input } = ratingControl(id, SCALE, [scale[0], "", scale[1]], true);
@@ -22,11 +24,11 @@ export function showVignette(root, group, onSave, onDownload, onFinish) {
     const { id, title, paragraphs = [], questions = [] } = pages[index];
     const page = element("section", { class: "page vignette", "data-step": id });
     const heading = element("h1", { tabindex: "-1" }, title);
-    page.append(element("p", { class: "eyebrow" }, `Вторая часть · Шаг ${index + 1} из ${pages.length}`), heading);
+    page.append(heading);
     for (const paragraph of paragraphs) page.append(element("p", {}, paragraph));
     if (id === "T1") {
       page.append(element("p", { class: "notice" },
-        "Выберите оценку от 1 до 7 на каждой шкале. Чтобы выбрать 4, нажмите на ползунок в центре или выделите его и нажмите пробел."));
+        "Выберите оценку от 1 до 7 на каждой шкале."));
     }
     const form = element("form", { autocomplete: "off" });
     for (const q of questions) form.append(questionField(q));

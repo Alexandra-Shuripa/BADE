@@ -9,7 +9,7 @@ import { saveSession, loadSessions, downloadSession } from "./storage.js";
 import { element, button, viewport } from "./ui.js";
 import BadePlugin from "./bade-plugin.js";
 import PagePlugin from "./page-plugin.js";
-import { EXPERIMENT_ID, newUploadState, startStaging, stageRecords, uploadSession, uploadFinished, uploadFeedback, feedbackUploaded } from "./remote.js";
+import { EXPERIMENT_ID, newUploadState, startStaging, stageRecords, uploadSession, uploadFinished } from "./remote.js";
 import { getParticipantId, readParticipantId, newParticipantId, randomId, attemptMetadata } from "./identity.js";
 
 const root = document.getElementById("experiment");
@@ -38,7 +38,7 @@ function showHome() {
   const notice = element("div", { class: "notice" });
   notice.append(element("p", {}, "Сначала вы ответите на шесть вопросов о себе, пройдёте тренировку и оцените объяснения к 30 коротким историям. Затем прочитаете ещё одну историю в двух частях и ответите на вопросы своими словами или по шкале от 1 до 7."),
     element("p", {}, "Пожалуйста, пройдите задание один раз. В браузере сохраняется случайный код, чтобы связывать повторные попытки. Имена и контакты не запрашиваются."),
-    element("p", {}, "Ответы сохраняются в этом браузере и отправляются исследователю по ходу задания. После последнего вопроса будут отправлены все ответы. Затем можно оставить необязательные замечания — они отправляются отдельно. Вы также сможете скачать свою копию. При прерывании прохождения уже отправленные ответы сохранятся у исследователя."));
+    element("p", {}, "Ответы сохраняются в этом браузере и отправляются исследователю по ходу задания. После последнего вопроса будут отправлены все ответы. Вы также сможете скачать свою копию. При прерывании прохождения уже отправленные ответы сохранятся у исследователя."));
   const error = element("div", { class: "error", role: "alert" });
   const consentForm = element("form", { class: "consent-form", autocomplete: "off" });
   const start = element("button", { type: "submit" }, "Начать прохождение");
@@ -91,14 +91,11 @@ function showHome() {
           element("p", { class: "muted" }, `Номер: ${session.session_id}`), downloads(session));
         if (session.remote_upload?.experiment_id === EXPERIMENT_ID && session.status === "completed") {
           const mainPending = !uploadFinished(session.remote_upload);
-          const feedbackPending = !["submitted", "skipped"].includes(session.feedback_status);
-          if (mainPending || feedbackPending || !feedbackUploaded(session.remote_upload) && session.remote_upload.files.feedback) {
-            item.append(button(mainPending ? "Проверить отправку ответов" : feedbackPending ? "Оставить замечания" : "Проверить отправку замечаний", () => {
+          if (mainPending) {
+            item.append(button("Проверить отправку ответов", () => {
               activeSession = session;
               remoteStream = undefined;
-              if (mainPending) showUpload();
-              else if (feedbackPending) showFeedback();
-              else showUpload(true);
+              showUpload();
             }, true));
           }
         }
@@ -167,46 +164,9 @@ function finishExperiment() {
   window.scrollTo(0, 0);
 }
 
-function showFeedback() {
-  if (!uploadFinished(activeSession.remote_upload)) { showUpload(); return; }
+function showUpload() {
   const page = element("section", { class: "page prose" });
-  const input = element("textarea", { id: "feedback-text", rows: "6", "aria-describedby": "feedback-help" });
-  input.value = activeSession.feedback_text ?? "";
-  const error = element("div", { class: "error", role: "alert" });
-  input.addEventListener("input", () => {
-    const candidate = { ...activeSession, feedback_text: input.value, feedback_status: "draft",
-      updated_at: new Date().toISOString() };
-    // Keep an in-memory copy too, so the final retry/export includes this draft.
-    activeSession = candidate;
-    try { save(candidate); error.replaceChildren(); }
-    catch { error.textContent = "Пока не удалось сохранить замечания. Не закрывайте страницу и попробуйте продолжить ещё раз."; }
-  });
-  const next = button("Завершить", () => {
-    const candidate = { ...activeSession, feedback_text: input.value,
-      feedback_status: input.value.trim() ? "submitted" : "skipped",
-      feedback_recorded_at: new Date().toISOString(), updated_at: new Date().toISOString() };
-    try { save(candidate); }
-    catch {
-      error.replaceChildren(element("p", {}, "Не удалось сохранить замечания в браузере. Попробуйте ещё раз или скачайте ответы вместе с замечаниями."),
-        downloads({ ...candidate, local_save_status: "failed" }));
-      return;
-    }
-    showUpload(true);
-  });
-  page.append(element("h1", {}, "Ваши замечания"),
-    ...(activeSession.vignette ? [debriefing()] : []),
-    element("p", {}, ["json", "csv"].some(format => activeSession.remote_upload.files[format].status === "queued") ?
-      "Все истории пройдены. Основные ответы приняты сервисом сохранения; их доставка исследователю ожидает завершения. Замечания можно оставить ниже." :
-      "Все истории пройдены. Основные ответы уже отправлены исследователю. Замечания можно оставить ниже."),
-    element("label", { for: "feedback-text", class: "feedback-label" }, "Что вас смутило или было непонятно во время задания?"),
-    element("p", { id: "feedback-help", class: "muted" }, "Можно написать о формулировках, инструкциях или работе шкал. Это необязательно — поле можно оставить пустым."),
-    input, next, error);
-  root.replaceChildren(page);
-  window.scrollTo(0, 0);
-}
-
-function showUpload(feedback = false) {
-  const page = element("section", { class: "page prose" });
+  const heading = element("h1", {}, "Сохранение ответов");
   const status = element("div", { class: "notice", role: "status", "aria-live": "polite" });
   const retry = button("Повторить отправку", send, true);
   const home = button("На начальную страницу", showHome);
@@ -216,37 +176,31 @@ function showUpload(feedback = false) {
     uploading = true;
     retry.hidden = true;
     home.disabled = true;
-    status.textContent = feedback ? "Отправляем замечания. Основные ответы уже приняты сервисом сохранения." :
-      "Отправляем основные ответы исследователю. Пожалуйста, не закрывайте страницу.";
+    status.textContent = "Отправляем ответы исследователю. Пожалуйста, не закрывайте страницу.";
     try {
-      const state = await (feedback ? uploadFeedback : uploadSession)(activeSession, { stream: remoteStream, onReceipt: receipt => {
+      const state = await uploadSession(activeSession, { stream: remoteStream, onReceipt: receipt => {
         activeSession = { ...activeSession, remote_upload: receipt };
         try { saveSession(activeSession); } catch { receiptSaveFailed = true; }
       } });
-      const files = feedback ? [state.files.feedback] : [state.files.json, state.files.csv];
-      if (feedback ? feedbackUploaded(state) : uploadFinished(state)) {
-        if (!feedback) { showFeedback(); return; }
-        status.textContent = Object.values(state.files).some(file => file.status === "queued") ?
-          "Ответы и замечания приняты сервисом сохранения. Доставка части файлов исследователю ожидает завершения; повторная отправка не нужна." :
-          "Основные ответы и замечания успешно отправлены исследователю.";
-      } else if (files.some(file => file.status === "unconfirmed")) {
+      if (uploadFinished(state)) {
+        heading.textContent = "Задание завершено";
+        status.textContent = [state.files.json, state.files.csv].some(file => file.status === "queued") ?
+          "Ответы приняты сервисом сохранения. Доставка исследователю ожидает завершения; повторная отправка не нужна." :
+          "Ответы успешно отправлены исследователю.";
+      } else if ([state.files.json, state.files.csv].some(file => file.status === "unconfirmed")) {
         status.textContent = "Файл с этим номером уже есть в хранилище, но подтвердить его содержимое не удалось. Скачайте свою копию ответов и сообщите исследователю номер прохождения.";
       } else {
-        status.textContent = feedback ?
-          "Не удалось отправить замечания. Основные ответы уже приняты сервисом сохранения. Можно повторить отправку замечаний или скачать свою копию." :
-          "Не удалось отправить все основные ответы. Они остались в этом браузере. Проверьте подключение и повторите отправку или скачайте JSON и CSV.";
+        status.textContent = "Не удалось отправить все ответы. Они остались в этом браузере. Проверьте подключение и повторите отправку или скачайте JSON и CSV.";
         retry.hidden = false;
       }
       if (receiptSaveFailed) status.append(element("p", {}, "Не удалось сохранить подтверждение отправки в браузере. Скачайте свою копию ответов перед закрытием страницы."));
     } catch {
       status.textContent = "Отправка недоступна. Скачайте JSON и CSV и передайте их исследователю.";
+      retry.hidden = false;
     } finally { uploading = false; home.disabled = false; }
   }
-  page.append(element("h1", {}, feedback ? "Задание завершено" : "Сохранение ответов"),
-    ...(activeSession.vignette ? [debriefing()] : []),
-    status, retry,
-    element("p", {}, "Ответы и замечания также сохранены в этом браузере. Можно скачать JSON и CSV для себя."),
-    // Build downloads at click time, including the latest transport receipts.
+  page.append(heading, ...(activeSession.vignette ? [debriefing()] : []), status, retry,
+    element("p", {}, "Ответы также сохранены в этом браузере. Можно скачать JSON и CSV для себя."),
     button("Скачать JSON", () => downloadSession(activeSession, "json"), true),
     button("Скачать CSV", () => downloadSession(activeSession, "csv"), true), home);
   root.replaceChildren(page);
@@ -265,14 +219,14 @@ async function startExperiment(questionnaire, consent) {
   const now = new Date().toISOString();
   save({ schema_version: "1.1", session_id: sessionId, ...participant, status: "in_progress", phase: "instructions",
     questionnaire, questionnaire_version: QUESTIONNAIRE_VERSION, consent,
-    study_text_version: STUDY_TEXT_VERSION, remote_upload: newUploadState(sessionId),
+    study_text_version: STUDY_TEXT_VERSION, remote_upload: newUploadState(sessionId, { feedback: false }),
     vignette: { version: VIGNETTE_VERSION, ...assignment, answers: {}, completed_pages: {} },
     task_variant: TASK_VARIANT, expected_main_ratings: 360, expected_practice_ratings: 12,
     mode: "pilot", research_data: false, started_at: now, updated_at: now,
     app_version: APP_VERSION, protocol_version: PROTOCOL_VERSION, stimuli_version: stimuli.version,
     stimuli_source_sha256: stimuli.source_sha256, scenario_order: plan.scenario_order,
     interpretation_orders: orders, user_agent: navigator.userAgent, language: navigator.language,
-    initial_environment: viewport(), feedback_status: "pending", feedback_text: "", rows: [], events: [] });
+    initial_environment: viewport(), feedback_status: "not_requested", feedback_text: "", rows: [], events: [] });
   remoteStream = startStaging(activeSession);
   root.replaceChildren();
   const jsPsych = globalThis.initJsPsych({ display_element: root, auto_update_progress_bar: false,
