@@ -1,5 +1,5 @@
 {
-  "version": "ru-revised-0.3.0",
+  "version": "ru-revised-0.3.1",
   "source_sha256": "5d84634e5521a0d6915342515f080261eefbd58f7638fd902ebedd26f4da2f05",
   "practice": {
     "id": "practice_01",
@@ -9,34 +9,34 @@
     "include_in_scoring": false,
     "key_status": "not_scored",
     "statements": [
-      "Тревор сгорбился",
-      "Тревор ведёт себя странно",
-      "Тревор не может найти свой тайник"
+      "Артём сгорбился",
+      "Артём ведёт себя странно",
+      "Артём не может найти свой тайник"
     ],
     "interpretations": [
       {
         "id": "practice_01_i1",
         "source_position": 1,
         "role": null,
-        "text": "Тревору холодно"
+        "text": "Артёму холодно"
       },
       {
         "id": "practice_01_i2",
         "source_position": 2,
         "role": null,
-        "text": "У Тревора вот-вот случится сердечный приступ"
+        "text": "У Артёма вот-вот случится сердечный приступ"
       },
       {
         "id": "practice_01_i3",
         "source_position": 3,
         "role": null,
-        "text": "Тревору очень нужны деньги"
+        "text": "Артёму очень нужны деньги"
       },
       {
         "id": "practice_01_i4",
         "source_position": 4,
         "role": null,
-        "text": "Тревор испытывает наркотическую абстиненцию"
+        "text": "Артём испытывает наркотическую абстиненцию"
       }
     ],
     "translation_status": "draft_translation_of_config_practice"

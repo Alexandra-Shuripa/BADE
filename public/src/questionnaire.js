@@ -1,12 +1,13 @@
 import { element, button } from "./ui.js";
 
-export const QUESTIONNAIRE_VERSION = "vstavki-v2";
+export const QUESTIONNAIRE_VERSION = "vstavki-v3";
 const questions = [
   { id: "sex", label: "Ваш пол", options: ["Мужской", "Женский"] },
   { id: "age", label: "Сколько вам полных лет?" },
   { id: "education", label: "Ваш уровень образования",
     options: ["Среднее", "Незаконченное высшее", "Высшее", "Учёная степень"] },
   { id: "psychology_education", label: "Есть ли у вас образование в области психологии или получаете ли вы его сейчас?",
+    multiple: true, help: "Можно выбрать несколько вариантов. Вариант «Нет» выбирается отдельно.",
     options: ["Нет", "Да, высшее психологическое образование (законченное)", "Да, получаю высшее психологическое образование — студент(ка) психологического направления", "Да, неполное высшее психологическое образование (учёба не завершена)", "Да, повышение квалификации или профессиональная переподготовка по психологии"] },
   { id: "mental_health_contact", label: "Был ли у вас контакт с людьми с психическими расстройствами?",
     help: "Здесь имеются в виду люди, у которых было или есть состояние, по поводу которого они могли обращаться к психиатру, психотерапевту или получать лечение. Выберите один вариант.",
@@ -16,14 +17,17 @@ const questions = [
 ];
 
 export function validateQuestionnaire(answers) {
-  for (const { id, options } of questions) {
+  for (const { id, options, multiple } of questions) {
     const value = answers?.[id];
-    const valid = options ? options.includes(value) : Number.isSafeInteger(value) && value >= 18;
+    const valid = multiple ? Array.isArray(value) && value.length > 0 &&
+      new Set(value).size === value.length && value.every(item => options.includes(item)) &&
+      !(value.includes("Нет") && value.length > 1)
+      : options ? options.includes(value) : Number.isSafeInteger(value) && value >= 18;
     if (!valid) throw new Error("Проверьте ответ на вопрос анкеты.");
   }
 }
 
-function questionField({ id, label, help, options }, index) {
+function questionField({ id, label, help, options, multiple }, index) {
   const field = element("fieldset", { class: "question" });
   const title = element("legend", {}, `${index + 1}. ${label}`);
   field.append(title);
@@ -45,9 +49,25 @@ function questionField({ id, label, help, options }, index) {
     const choices = element("div", { class: "answer-options" });
     for (const option of options) {
       const choice = element("label");
-      choice.append(element("input", { type: "radio", name: id, value: option, required: "" }),
+      choice.append(element("input", { type: multiple ? "checkbox" : "radio", name: id, value: option,
+        ...(multiple ? {} : { required: "" }) }),
         element("span", {}, option));
       choices.append(choice);
+    }
+    if (multiple) {
+      const inputs = [...choices.querySelectorAll("input")];
+      const update = () => inputs[0].setCustomValidity(inputs.some(input => input.checked)
+        ? "" : "Выберите хотя бы один вариант ответа.");
+      choices.addEventListener("change", event => {
+        const selected = event.target;
+        if (selected.checked) {
+          for (const input of inputs) {
+            if (input !== selected && (selected.value === "Нет" || input.value === "Нет")) input.checked = false;
+          }
+        }
+        update();
+      });
+      update();
     }
     field.append(choices);
   }
@@ -69,7 +89,9 @@ export function showQuestionnaire(root, onContinue, onBack) {
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (next.disabled) return;
-    const answers = Object.fromEntries(new FormData(form));
+    const data = new FormData(form);
+    const answers = Object.fromEntries(data);
+    for (const { id, multiple } of questions) if (multiple) answers[id] = data.getAll(id);
     answers.age = Number(answers.age);
     validateQuestionnaire(answers);
     const fields = form.querySelectorAll("fieldset, button");

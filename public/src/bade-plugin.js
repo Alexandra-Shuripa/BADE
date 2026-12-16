@@ -11,7 +11,6 @@ export default class BadePlugin {
       order: { type: ParameterType.STRING, array: true, default: undefined },
       context: { type: ParameterType.OBJECT, default: undefined },
       save_stage: { type: ParameterType.FUNCTION, default: undefined },
-      emergency_download: { type: ParameterType.FUNCTION, default: undefined },
     },
     data: { scenario_id: { type: ParameterType.STRING }, stages_saved: { type: ParameterType.INT } },
   };
@@ -60,8 +59,7 @@ export default class BadePlugin {
       try {
         trial.save_stage(pendingRows);
       } catch {
-        error.replaceChildren(element("p", {}, "Браузер не смог сохранить ответы. Можно скачать имеющиеся данные и повторить сохранение кнопкой внизу."),
-          button("Скачать JSON", () => trial.emergency_download(pendingRows), true));
+        error.replaceChildren(element("p", {}, "Браузер не смог сохранить ответы. Не закрывайте страницу и повторите сохранение кнопкой внизу."));
         next.textContent = "Повторить сохранение";
         next.disabled = false;
         busy = false;

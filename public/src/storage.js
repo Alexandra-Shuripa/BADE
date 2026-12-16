@@ -25,7 +25,7 @@ export function loadSessions(storage = localStorage) {
 
 export function csvCell(value) {
   if (value === null || value === undefined) return "";
-  const text = String(value);
+  const text = Array.isArray(value) ? JSON.stringify(value) : String(value);
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
@@ -61,19 +61,4 @@ export function toCSV(session) {
     lines.push(columns.map((key) => csvCell(exported[key])).join(","));
   }
   return lines.join("\r\n") + "\r\n";
-}
-
-export function downloadSession(session, format) {
-  const csv = format === "csv";
-  const content = csv ? "\uFEFF" + toCSV(session) : JSON.stringify(session, null, 2);
-  const url = URL.createObjectURL(new Blob([content], { type: csv ? "text/csv;charset=utf-8" : "application/json;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  const mode = session.mode === "prototype" ? "prototype" : "pilot";
-  const suffix = session.local_save_status === "failed" ? "-recovered" : "";
-  link.download = `bade-${mode}-${session.session_id}${suffix}.${csv ? "csv" : "json"}`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

@@ -1,11 +1,11 @@
 import { QUESTIONNAIRE_VERSION, showQuestionnaire, validateQuestionnaire } from "./questionnaire.js";
-import { STUDY_TEXT_VERSION, studyText, consentFields, validateConsent, debriefing } from "./study-pages.js";
+import { STUDY_TEXT_VERSION, VIGNETTE_READING_NOTICE, studyText, consentFields, validateConsent, debriefing } from "./study-pages.js";
 import { assignmentFor } from "./assignment.js";
 import { VIGNETTE_VERSION, validateVignette } from "./vignette.js";
 import { showVignette } from "./vignette-ui.js";
 import { APP_VERSION, PROTOCOL_VERSION, TASK_VARIANT, createSessionPlan, validateCompleteSession,
   appendRows, validateScenario } from "./model.js";
-import { saveSession, loadSessions, downloadSession } from "./storage.js";
+import { saveSession, loadSessions } from "./storage.js";
 import { element, button, viewport } from "./ui.js";
 import BadePlugin from "./bade-plugin.js";
 import PagePlugin from "./page-plugin.js";
@@ -17,13 +17,6 @@ let stimuli;
 let activeSession = null;
 let remoteStream;
 let uploading = false;
-
-function downloads(session) {
-  const actions = element("div", { class: "actions" });
-  actions.append(button("Скачать JSON", () => downloadSession(session, "json"), true),
-    button("Скачать CSV", () => downloadSession(session, "csv"), true));
-  return actions;
-}
 
 function save(candidate) {
   saveSession(candidate);
@@ -82,11 +75,11 @@ function showHome() {
       for (let session of visibleSessions) {
         if (session.status === "in_progress") {
           session = { ...session, status: "interrupted", interruption_detected_at: new Date().toISOString() };
-          try { saveSession(session); } catch { /* The existing snapshot remains downloadable. */ }
+          try { saveSession(session); } catch { /* Keep the previously saved snapshot. */ }
         }
         const item = element("div", { class: "history-item" });
         item.append(element("p", {}, `${new Date(session.started_at).toLocaleString("ru-RU")} · ${session.mode === "prototype" ? "Короткая проверка" : "Полное прохождение"} · ${session.status === "completed" ? "Завершено" : "Прервано"} · ${session.rows.length} оценок`),
-          element("p", { class: "muted" }, `Номер: ${session.session_id}`), downloads(session));
+          element("p", { class: "muted" }, `Номер: ${session.session_id}`));
         if (session.remote_upload?.experiment_id === EXPERIMENT_ID && session.status === "completed") {
           const mainPending = !uploadFinished(session.remote_upload);
           if (mainPending) {
@@ -112,11 +105,11 @@ function showHome() {
 function showFailure(error) {
   const page = element("section", { class: "page" });
   page.append(element("h1", {}, "Прохождение остановлено"),
-    element("p", {}, "Возникла ошибка. Скачайте сохранённые ответы перед новым прохождением."));
+    element("p", {}, "Возникла ошибка. Сообщите исследователю номер прохождения."));
   if (activeSession) {
     activeSession = { ...activeSession, status: "interrupted", error: String(error.message), updated_at: new Date().toISOString() };
-    try { saveSession(activeSession); } catch { /* Export the in-memory copy. */ }
-    page.append(downloads(activeSession));
+    try { saveSession(activeSession); } catch { /* Keep the in-memory copy. */ }
+    page.append(element("p", { class: "muted" }, `Номер: ${activeSession.session_id}`));
   }
   page.append(button("На начальную страницу", showHome));
   root.replaceChildren(page);
@@ -135,7 +128,7 @@ function startVignette() {
     save(withVignetteRecord(record, next));
     stageRecords(remoteStream, [{ record_type: "vignette", session_id: activeSession.session_id,
       group: activeSession.vignette.group, ...record }]);
-  }, record => downloadSession(withVignetteRecord(record, activeSession.phase), "json"), finishExperiment);
+  }, finishExperiment);
 }
 
 function finishExperiment() {
@@ -154,9 +147,10 @@ function finishExperiment() {
     showUpload();
     return;
   } catch {
-    page.append(element("h1", {}, "Сохраните ответы"),
-      element("p", { class: "error", role: "alert" }, "Истории пройдены, но браузер не смог сохранить отметку о завершении. Скачайте имеющиеся ответы или повторите сохранение."),
-      downloads({ ...candidate, local_save_status: "failed" }), button("Повторить сохранение", finishExperiment));
+    page.append(element("h1", {}, "Не удалось сохранить ответы"),
+      element("p", { class: "error", role: "alert" }, "Задание пройдено, но браузер не смог сохранить отметку о завершении. Не закрывайте страницу и повторите сохранение. Если ошибка повторится, сообщите исследователю номер прохождения."),
+      element("p", { class: "muted" }, `Номер: ${candidate.session_id}`),
+      button("Повторить сохранение", finishExperiment));
   }
   root.replaceChildren(page);
   window.scrollTo(0, 0);
@@ -186,21 +180,19 @@ function showUpload() {
           "Ответы приняты сервисом сохранения. Доставка исследователю ожидает завершения; повторная отправка не нужна." :
           "Ответы успешно отправлены исследователю.";
       } else if ([state.files.json, state.files.csv].some(file => file.status === "unconfirmed")) {
-        status.textContent = "Файл с этим номером уже есть в хранилище, но подтвердить его содержимое не удалось. Скачайте свою копию ответов и сообщите исследователю номер прохождения.";
+        status.textContent = "Не удалось подтвердить отправку ответов. Сообщите исследователю номер прохождения.";
       } else {
-        status.textContent = "Не удалось отправить все ответы. Они остались в этом браузере. Проверьте подключение и повторите отправку или скачайте JSON и CSV.";
+        status.textContent = "Не удалось отправить все ответы. Они остались в этом браузере. Проверьте подключение и повторите отправку.";
         retry.hidden = false;
       }
-      if (receiptSaveFailed) status.append(element("p", {}, "Не удалось сохранить подтверждение отправки в браузере. Скачайте свою копию ответов перед закрытием страницы."));
+      if (receiptSaveFailed) status.append(element("p", {}, "Не удалось сохранить подтверждение отправки в браузере. Сообщите исследователю номер прохождения."));
     } catch {
-      status.textContent = "Отправка недоступна. Скачайте JSON и CSV и передайте их исследователю.";
+      status.textContent = "Отправка недоступна. Проверьте подключение и повторите отправку. Если ошибка повторится, сообщите исследователю номер прохождения.";
       retry.hidden = false;
     } finally { uploading = false; home.disabled = false; }
   }
   page.append(heading, ...(activeSession.vignette ? [debriefing()] : []), status, retry,
-    element("p", {}, "Ответы также сохранены в этом браузере. Можно скачать JSON и CSV для себя."),
-    button("Скачать JSON", () => downloadSession(activeSession, "json"), true),
-    button("Скачать CSV", () => downloadSession(activeSession, "csv"), true), home);
+    element("p", { class: "muted" }, `Номер прохождения: ${activeSession.session_id}`), home);
   root.replaceChildren(page);
   window.scrollTo(0, 0);
   void send();
@@ -237,7 +229,6 @@ async function startExperiment(questionnaire, consent) {
       save(appendRows(activeSession, rows));
       stageRecords(remoteStream, rows);
     },
-    emergency_download: (rows) => downloadSession(appendRows(activeSession, rows), "json"),
     on_start: () => { activeSession.phase = scenario.id; },
   });
   await jsPsych.run([
@@ -258,6 +249,7 @@ async function startExperiment(questionnaire, consent) {
     { type: PagePlugin, title: "Первый блок завершён", text: studyText.transition,
       on_start: () => { activeSession.phase = "between_blocks"; } },
     { type: PagePlugin, title: "Перед второй частью", button_label: "Прочитать историю", text: studyText.vignette_instructions,
+      emphasis: VIGNETTE_READING_NOTICE,
       on_start: () => { activeSession.phase = "vignette_instructions"; } },
   ]);
 }

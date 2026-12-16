@@ -18,7 +18,7 @@ function questionField({ id, text, scale }) {
   return field;
 }
 
-export function showVignette(root, group, onSave, onDownload, onFinish) {
+export function showVignette(root, group, onSave, onFinish) {
   const pages = vignettePages(group);
   function display(index) {
     const { id, title, paragraphs = [], questions = [] } = pages[index];
@@ -53,8 +53,7 @@ export function showVignette(root, group, onSave, onDownload, onFinish) {
       try {
         onSave(record, pages[index + 1]?.id ?? "finished");
       } catch {
-        error.replaceChildren(element("p", {}, "Браузер не смог сохранить ответы. Повторите попытку или скачайте копию."),
-          button("Скачать JSON", () => onDownload(record), true));
+        error.replaceChildren(element("p", {}, "Браузер не смог сохранить ответы. Не закрывайте страницу и повторите попытку."));
         next.disabled = false;
         return;
       }
