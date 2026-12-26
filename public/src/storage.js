@@ -47,9 +47,9 @@ export function toCSV(session) {
       consent_voluntary_participation: session.consent.voluntary_participation, consent_adult: session.consent.adult });
   }
   if (session.vignette) {
-    const { version, group, source, position } = session.vignette;
+    const { version, group, source, position, assignment_version } = session.vignette;
     Object.assign(metadata, { vignette_version: version, vignette_group: group,
-      assignment_source: source, assignment_position: position });
+      assignment_source: source, assignment_position: position, assignment_version });
   }
   const columns = [...new Set([...Object.keys(metadata), ...Object.keys(answers),
     ...session.rows.flatMap((row) => Object.keys(row))])];

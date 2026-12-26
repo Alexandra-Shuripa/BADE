@@ -1,15 +1,15 @@
 import { QUESTIONNAIRE_VERSION, showQuestionnaire, validateQuestionnaire } from "./questionnaire.js";
 import { STUDY_TEXT_VERSION, VIGNETTE_READING_NOTICE, studyText, consentFields, validateConsent, debriefing } from "./study-pages.js";
-import { assignmentFor } from "./assignment.js";
+import { assignmentFor } from "./assignment.js?allocation=groups-12-v2";
 import { VIGNETTE_VERSION, validateVignette } from "./vignette.js";
 import { showVignette } from "./vignette-ui.js";
 import { APP_VERSION, PROTOCOL_VERSION, TASK_VARIANT, createSessionPlan, validateCompleteSession,
   appendRows, validateScenario } from "./model.js";
-import { saveSession, loadSessions } from "./storage.js";
+import { saveSession, loadSessions } from "./storage.js?allocation=groups-12-v2";
 import { element, button, viewport } from "./ui.js";
 import BadePlugin from "./bade-plugin.js";
 import PagePlugin from "./page-plugin.js";
-import { EXPERIMENT_ID, newUploadState, startStaging, stageRecords, uploadSession, uploadFinished } from "./remote.js";
+import { EXPERIMENT_ID, newUploadState, startStaging, stageRecords, uploadSession, uploadFinished } from "./remote.js?allocation=groups-12-v2";
 import { getParticipantId, readParticipantId, newParticipantId, randomId, attemptMetadata } from "./identity.js";
 
 const root = document.getElementById("experiment");

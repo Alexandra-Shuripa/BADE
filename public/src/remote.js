@@ -1,4 +1,4 @@
-import { toCSV } from "./storage.js";
+import { toCSV } from "./storage.js?allocation=groups-12-v2";
 
 export const EXPERIMENT_ID = "CCPlllEbdK7u";
 export const DATA_ENDPOINT = "https://pipe.jspsych.org/api/data/";
